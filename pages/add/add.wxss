@@ -1,0 +1,203 @@
+/* add.wxss - 添加记录页 */
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #F7F8FA;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.page {
+  padding: 32rpx 28rpx 80rpx;
+  box-sizing: border-box;
+}
+
+/* 类型切换 */
+.type-switch {
+  display: flex;
+  flex-direction: row;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 8rpx;
+  margin-bottom: 28rpx;
+  box-shadow: 0 6rpx 24rpx rgba(31, 45, 61, 0.05);
+}
+
+.type-option {
+  flex: 1;
+  text-align: center;
+  padding: 22rpx 0;
+  border-radius: 18rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #8492A6;
+  transition: all 0.2s;
+}
+
+.type-option.active-expense {
+  background: #E5484D;
+  color: #FFFFFF;
+}
+
+.type-option.active-income {
+  background: #16A34A;
+  color: #FFFFFF;
+}
+
+/* 表单卡片 */
+.form-card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 28rpx;
+  box-shadow: 0 6rpx 24rpx rgba(31, 45, 61, 0.05);
+}
+
+.amount-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.currency {
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #1F2D3D;
+  margin-right: 16rpx;
+}
+
+.amount-input {
+  flex: 1;
+  font-size: 56rpx;
+  font-weight: 700;
+  color: #1F2D3D;
+  min-height: 72rpx;
+}
+
+.amount-placeholder {
+  color: #C8CFD8;
+}
+
+/* 分类 */
+.section-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #8492A6;
+  margin: 8rpx 8rpx 20rpx;
+}
+
+.category-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-bottom: 28rpx;
+}
+
+.category-item {
+  width: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx 0;
+  box-sizing: border-box;
+}
+
+.category-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 16rpx rgba(31, 45, 61, 0.04);
+  border: 3rpx solid transparent;
+  margin-bottom: 12rpx;
+}
+
+.category-icon text {
+  font-size: 44rpx;
+  line-height: 1;
+}
+
+.category-item.selected .category-icon {
+  border-color: #2563EB;
+  background: #EFF6FF;
+}
+
+.category-name {
+  font-size: 24rpx;
+  color: #6B7A8C;
+}
+
+.category-item.selected .category-name {
+  color: #2563EB;
+  font-weight: 600;
+}
+
+/* 备注与日期 */
+.note-card, .date-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 28rpx;
+  padding-bottom: 28rpx;
+}
+
+.field-label {
+  font-size: 30rpx;
+  color: #1F2D3D;
+  flex-shrink: 0;
+  margin-right: 32rpx;
+}
+
+.note-input {
+  flex: 1;
+  text-align: right;
+  font-size: 28rpx;
+  color: #1F2D3D;
+}
+
+.note-placeholder {
+  color: #B8C0CC;
+}
+
+.date-value {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-size: 28rpx;
+  color: #1F2D3D;
+}
+
+.date-arrow {
+  font-size: 36rpx;
+  color: #B8C0CC;
+  margin-left: 8rpx;
+}
+
+/* 保存按钮 */
+.save-button {
+  margin-top: 16rpx;
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  color: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 32rpx 0;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  box-shadow: 0 12rpx 32rpx rgba(37, 99, 235, 0.3);
+}
+
+.save-button.disabled {
+  opacity: 0.7;
+}
+
+.save-button-hover {
+  opacity: 0.88;
+}

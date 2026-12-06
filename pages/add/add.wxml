@@ -1,0 +1,57 @@
+<!--add.wxml - 添加记录页-->
+<navigation-bar title="{{pageTitle}}" back="{{true}}" color="black" background="#F7F8FA"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="page">
+
+    <!-- 类型切换 -->
+    <view class="type-switch">
+      <view class="type-option {{type === 'expense' ? 'active-expense' : ''}}" data-type="expense" bindtap="onTypeChange">
+        <text>支出</text>
+      </view>
+      <view class="type-option {{type === 'income' ? 'active-income' : ''}}" data-type="income" bindtap="onTypeChange">
+        <text>收入</text>
+      </view>
+    </view>
+
+    <!-- 金额输入 -->
+    <view class="form-card">
+      <view class="amount-row">
+        <text class="currency">¥</text>
+        <input class="amount-input" type="digit" placeholder="0.00" placeholder-class="amount-placeholder" value="{{amountInput}}" bindinput="onAmountInput" />
+      </view>
+    </view>
+
+    <!-- 分类选择 -->
+    <view class="section-title">选择分类</view>
+    <view class="category-grid">
+      <view class="category-item {{selectedCategory === item.key ? 'selected' : ''}}" wx:for="{{categories}}" wx:key="key" data-key="{{item.key}}" bindtap="onCategoryTap">
+        <view class="category-icon"><text>{{item.icon}}</text></view>
+        <text class="category-name">{{item.name}}</text>
+      </view>
+    </view>
+
+    <!-- 备注 -->
+    <view class="form-card note-card">
+      <text class="field-label">备注</text>
+      <input class="note-input" placeholder="写点什么（可选）" placeholder-class="note-placeholder" value="{{note}}" bindinput="onNoteInput" maxlength="60" />
+    </view>
+
+    <!-- 日期 -->
+    <view class="form-card date-card">
+      <text class="field-label">日期</text>
+      <picker mode="date" value="{{date}}" bindchange="onDateChange">
+        <view class="date-value">
+          <text>{{date}}</text>
+          <text class="date-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 保存按钮 -->
+    <view class="save-button {{submitting ? 'disabled' : ''}}" bindtap="onSave" hover-class="{{submitting ? '' : 'save-button-hover'}}">
+      <text>{{submitting ? '保存中…' : saveText}}</text>
+    </view>
+
+  </view>
+</scroll-view>

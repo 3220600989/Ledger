@@ -1,0 +1,11 @@
+# 微信开发者工具本地私有配置（含本机设置，不入库）
+project.private.config.json
+
+# 预览截图与应用卡标记文件（由验证/发布流程生成）
+.workbuddy/*.jpg
+.wbapp_*.genie
+
+# 通用临时与系统文件
+node_modules/
+.DS_Store
+*.log
