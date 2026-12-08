@@ -165,7 +165,6 @@
                 <text class="record-note">{{record.note}}</text>
               </view>
               <view class="record-right">
-                <text wx:if="{{record.imageCount > 0}}" class="record-image-badge" data-id="{{record.id}}" catchtap="onPreviewRecordImages">{{record.imageCount}} 图</text>
                 <text class="record-amount {{record.isIncome ? 'income' : 'expense'}}">{{record.amountText}}</text>
               </view>
             </view>

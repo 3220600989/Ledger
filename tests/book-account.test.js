@@ -58,14 +58,14 @@ function run() {
   assert.strictEqual(accountStore.getAccounts(newBook.id).length, 0, '账本账户已清理');
   assert.strictEqual(bookStore.setCurrentBookId(newBook.id), false, '已删账本不可切换');
 
-  // 老数据迁移：无 bookId/accountId/images 的记录读取时补默认值
+  // 老数据迁移：无 bookId/accountId 的记录读取时补默认值
   wx.setStorageSync('ledger_records_v1', [
     { id: 'old-1', amount: 500, type: 'expense', category: 'food', note: '旧', date: '2026-12-01', createdAt: 1 }
   ]);
   const old = storage.getRecords()[0];
   assert.strictEqual(old.bookId, 'book_default', '老记录补默认账本');
   assert.strictEqual(old.accountId, 'account_cash_book_default', '老记录补默认账户');
-  assert.deepStrictEqual(old.images, [], '老记录补空图片数组');
+  assert.strictEqual(old.images, undefined, '老记录不再补图片字段');
 
   return 24;
 }

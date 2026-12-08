@@ -51,24 +51,6 @@
     </view>
     <text wx:if="{{errors.date}}" class="field-error date-error">{{errors.date}}</text>
 
-    <!-- 图片凭证 -->
-    <view class="form-card image-card">
-      <view class="image-header">
-        <text class="field-label">凭证照片</text>
-        <text class="image-count">{{images.length}}/9</text>
-      </view>
-      <view class="image-grid">
-        <view class="image-item" wx:for="{{images}}" wx:key="*this">
-          <image class="image-thumb" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewImage" />
-          <text class="image-remove" data-index="{{index}}" bindtap="onRemoveImage">×</text>
-        </view>
-        <view wx:if="{{images.length < 9}}" class="image-add" bindtap="onChooseImage" hover-class="image-add-hover">
-          <text class="image-add-plus">+</text>
-          <text class="image-add-text">添加</text>
-        </view>
-      </view>
-    </view>
-
     <!-- 归属：账本与账户 -->
     <view class="form-card belong-card">
       <view class="belong-row">

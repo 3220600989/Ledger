@@ -5,7 +5,6 @@ const categoryStore = require('../../utils/category-store.js');
 const budgetStore = require('../../utils/budget-store.js');
 const bookStore = require('../../utils/book-store.js');
 const accountStore = require('../../utils/account-store.js');
-const imageStore = require('../../utils/image-store.js');
 
 const ledgerStore = store.createLedgerStore({ storageKey: 'ledger_records_v1' });
 const WEEK_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
@@ -318,9 +317,7 @@ Component({
           categoryName: category.name,
           note: record.note || category.name,
           isIncome: record.type === 'income',
-          amountText: (record.type === 'income' ? '+' : '-') + store.formatAmount(record.amount),
-          imageCount: Array.isArray(record.images) ? record.images.length : 0,
-          images: Array.isArray(record.images) ? record.images : []
+          amountText: (record.type === 'income' ? '+' : '-') + store.formatAmount(record.amount)
         };
         if (!buckets[record.date]) {
           buckets[record.date] = [];
@@ -477,9 +474,6 @@ Component({
                   return;
                 }
                 const removed = storage.deleteRecord(id);
-                if (removed) {
-                  imageStore.cleanImagesOfRecord(id, storage);
-                }
                 wx.showToast({ title: removed ? '已删除' : '删除失败', icon: 'none' });
                 if (removed) {
                   this.loadRecords();
@@ -489,17 +483,6 @@ Component({
           }
         }
       });
-    },
-
-    onPreviewRecordImages(e) {
-      const id = e.currentTarget.dataset.id;
-      const all = storage.getRecords();
-      for (let i = 0; i < all.length; i += 1) {
-        if (all[i] && String(all[i].id) === String(id) && Array.isArray(all[i].images) && all[i].images.length > 0) {
-          wx.previewImage({ current: all[i].images[0], urls: all[i].images });
-          return;
-        }
-      }
     },
 
     onAddTap() {

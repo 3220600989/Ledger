@@ -240,8 +240,3 @@ page {
 .mini-button-hover {
   opacity: 0.8;
 }
-
-.disabled-button {
-  background: #B8C0CC;
-  color: #FFFFFF;
-}

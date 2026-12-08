@@ -25,7 +25,7 @@ function run() {
 
   const all = exportUtil.buildCsv({ scope: 'all' });
   assert.ok(all.charCodeAt(0) === 0xFEFF, '带 UTF-8 BOM');
-  assert.ok(all.indexOf('日期,类型,分类,备注,金额(元),账本,账户,凭证数') >= 0, '表头正确');
+  assert.ok(all.indexOf('日期,类型,分类,备注,金额(元),账本,账户') >= 0, '表头正确');
   assert.ok(all.indexOf('"午饭, 牛肉面"') >= 0, '含逗号的备注被转义');
   assert.ok(all.indexOf('-35.50') >= 0, '支出金额为负');
   assert.ok(all.indexOf('3500.00') >= 0, '收入金额为正');

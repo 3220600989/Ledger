@@ -747,19 +747,10 @@ page {
   opacity: 0.75;
 }
 
-/* 记录行右侧：凭证标记与金额 */
+/* 记录行右侧：金额 */
 .record-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   flex-shrink: 0;
-}
-
-.record-image-badge {
-  font-size: 20rpx;
-  color: #2563EB;
-  background: #E8F0FF;
-  border-radius: 8rpx;
-  padding: 2rpx 10rpx;
-  margin-bottom: 6rpx;
 }

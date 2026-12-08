@@ -81,15 +81,6 @@
     </view>
 
     <view class="card">
-      <view class="card-title">云同步</view>
-      <view class="card-desc">{{syncStatus}}</view>
-      <text class="saved-text">{{lastSyncText}}</text>
-      <view class="button-row">
-        <view class="primary-button {{syncAvailable && !syncing ? '' : 'disabled-button'}}" bindtap="onSyncTap" hover-class="primary-hover">{{syncing ? '同步中…' : '立即同步'}}</view>
-      </view>
-    </view>
-
-    <view class="card">
       <view class="card-title">数据导出</view>
       <view class="card-desc">导出为 CSV 文件，可用 Excel 打开。包含当前账本的记录。</view>
       <view class="button-row">

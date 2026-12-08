@@ -4,8 +4,8 @@
 //
 // 记录结构：
 // { id, amount(分), type: 'expense'|'income', category, note, date: 'YYYY-MM-DD', createdAt, updatedAt,
-//   bookId, accountId, images }
-// 老数据迁移：读取时缺失的 bookId/accountId/images 补默认值，不修改已存数据。
+//   bookId, accountId, source, ruleId }
+// 老数据迁移：读取时缺失的 bookId / accountId 补默认值；历史软删除记录继续隐藏，写回时自动清除。
 
 var STORAGE_KEY = 'ledger_records_v1';
 var DEFAULT_BOOK_ID = 'book_default';
@@ -25,7 +25,7 @@ function generateId() {
   return 'txn_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
 }
 
-function readAll(includeDeleted) {
+function readAll() {
   var value = wx.getStorageSync(STORAGE_KEY);
   if (!Array.isArray(value)) {
     return [];
@@ -35,7 +35,7 @@ function readAll(includeDeleted) {
     if (!item || typeof item !== 'object') {
       return;
     }
-    if (item.deleted === true && includeDeleted !== true) {
+    if (item.deleted === true) {
       return;
     }
     var record = Object.assign({}, item);
@@ -44,9 +44,6 @@ function readAll(includeDeleted) {
     }
     if (typeof record.accountId !== 'string' || record.accountId === '') {
       record.accountId = DEFAULT_ACCOUNT_ID;
-    }
-    if (!Array.isArray(record.images)) {
-      record.images = [];
     }
     result.push(record);
   });
@@ -67,7 +64,7 @@ function saveRecord(record) {
     return null;
   }
 
-  var records = readAll(true);
+  var records = readAll();
   var now = Date.now();
   var id = record.id !== undefined && record.id !== null && String(record.id) !== ''
     ? String(record.id)
@@ -90,10 +87,8 @@ function saveRecord(record) {
     date: typeof record.date === 'string' && record.date !== '' ? record.date : todayString(),
     bookId: typeof record.bookId === 'string' && record.bookId !== '' ? record.bookId : DEFAULT_BOOK_ID,
     accountId: typeof record.accountId === 'string' && record.accountId !== '' ? record.accountId : DEFAULT_ACCOUNT_ID,
-    images: Array.isArray(record.images) ? record.images.slice() : [],
     source: typeof record.source === 'string' && record.source !== '' ? record.source : '',
     ruleId: typeof record.ruleId === 'string' && record.ruleId !== '' ? record.ruleId : '',
-    deleted: false,
     createdAt: existingIndex >= 0
       ? Number(records[existingIndex].createdAt) || now
       : (Number.isFinite(Number(record.createdAt)) && Number(record.createdAt) > 0
@@ -125,29 +120,16 @@ function getRecords() {
  * @returns {Boolean} 是否删除成功
  */
 function deleteRecord(id) {
-  var records = readAll(true);
+  var records = readAll();
   var target = String(id);
-  var found = false;
-  var now = Date.now();
-  records.forEach(function (item) {
-    if (item && String(item.id) === target && item.deleted !== true) {
-      item.deleted = true;
-      item.updatedAt = now;
-      found = true;
+  for (var i = 0; i < records.length; i += 1) {
+    if (records[i] && String(records[i].id) === target) {
+      records.splice(i, 1);
+      writeAll(records);
+      return true;
     }
-  });
-  if (!found) {
-    return false;
   }
-  writeAll(records);
-  return true;
-}
-
-/**
- * 同步专用：读取包括软删除记录在内的全量数据
- */
-function getRecordsForSync() {
-  return readAll(true);
+  return false;
 }
 
 /**
@@ -214,6 +196,5 @@ module.exports = {
   deleteRecord: deleteRecord,
   getMonthRecords: getMonthRecords,
   getBookRecords: getBookRecords,
-  moveRecordsToBook: moveRecordsToBook,
-  getRecordsForSync: getRecordsForSync
+  moveRecordsToBook: moveRecordsToBook
 };

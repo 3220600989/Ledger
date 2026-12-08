@@ -31,7 +31,7 @@ function csvCell(value) {
 }
 
 function toCsv(records) {
-  const header = ['日期', '类型', '分类', '备注', '金额(元)', '账本', '账户', '凭证数'];
+  const header = ['日期', '类型', '分类', '备注', '金额(元)', '账本', '账户'];
   const lines = [header.map(csvCell).join(',')];
 
   (records || []).forEach((record) => {
@@ -50,8 +50,7 @@ function toCsv(records) {
       record.note || '',
       sign + amount.toFixed(2),
       book ? book.name : '默认账本',
-      account ? account.name : '现金',
-      Array.isArray(record.images) ? record.images.length : 0
+      account ? account.name : '现金'
     ];
     lines.push(row.map(csvCell).join(','));
   });

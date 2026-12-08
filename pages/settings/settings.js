@@ -8,7 +8,6 @@ const accountStore = require('../../utils/account-store.js');
 const storage = require('../../utils/storage.js');
 const exportUtil = require('../../utils/export.js');
 const recurringStore = require('../../utils/recurring-store.js');
-const cloudSync = require('../../utils/cloud-sync.js');
 
 function pad(n) {
   return n < 10 ? '0' + n : String(n);
@@ -45,11 +44,7 @@ Component({
     bookInput: '',
     accounts: [],
     editingAccountId: '',
-    accountInput: '',
-    syncAvailable: false,
-    syncStatus: '',
-    syncing: false,
-    lastSyncText: ''
+    accountInput: ''
   },
 
   lifetimes: {
@@ -61,40 +56,10 @@ Component({
       });
       this.refreshBudget();
       this.refreshBooks();
-      this.refreshSync();
     }
   },
 
   methods: {
-    refreshSync() {
-      const state = cloudSync.status();
-      const meta = wx.getStorageSync(cloudSync.LAST_SYNC_KEY);
-      const last = meta && Number(meta.lastSyncAt) ? new Date(Number(meta.lastSyncAt)) : null;
-      this.setData({
-        syncAvailable: state.available,
-        syncStatus: state.available ? '云同步已就绪' : state.reason,
-        lastSyncText: last
-          ? '上次同步：' + (last.getMonth() + 1) + '月' + last.getDate() + '日 ' + pad(last.getHours()) + ':' + pad(last.getMinutes())
-          : '尚未同步过'
-      });
-    },
-
-    onSyncTap() {
-      if (!this.data.syncAvailable || this.data.syncing) {
-        return;
-      }
-      this.setData({ syncing: true });
-      cloudSync.syncAll().then((res) => {
-        this.setData({ syncing: false });
-        if (!res.success) {
-          wx.showToast({ title: res.error || '同步失败', icon: 'none' });
-          return;
-        }
-        this.refreshSync();
-        wx.showToast({ title: '同步完成', icon: 'success' });
-      });
-    },
-
     refreshBudget() {
       const parts = splitMonth(this.data.budgetMonth);
       const cents = budgetStore.getMonthBudget(parts.year, parts.month);

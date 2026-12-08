@@ -3,7 +3,6 @@
   "compileType": "miniprogram",
   "libVersion": "trial",
   "isGameTourist": false,
-  "cloudfunctionRoot": "cloudfunctions/",
   "packOptions": {
     "ignore": [
       { "type": "folder", "value": "tests" },

@@ -99,8 +99,7 @@ function createLedgerStore(options) {
           createdAt: now,
           updatedAt: now,
           bookId: row.bookId,
-          accountId: row.accountId,
-          images: row.images
+          accountId: row.accountId
         };
         const saved = storage.saveRecord(record);
         return { data: saved, error: null };
@@ -129,8 +128,7 @@ function toCreateRow(payload) {
     note: typeof payload.note === 'string' ? payload.note.trim() : '',
     date: typeof payload.date === 'string' && payload.date !== '' ? payload.date : todayString(),
     bookId: typeof payload.bookId === 'string' && payload.bookId !== '' ? payload.bookId : 'book_default',
-    accountId: typeof payload.accountId === 'string' && payload.accountId !== '' ? payload.accountId : 'account_cash_book_default',
-    images: Array.isArray(payload.images) ? payload.images.slice() : []
+    accountId: typeof payload.accountId === 'string' && payload.accountId !== '' ? payload.accountId : 'account_cash_book_default'
   };
 }
 
@@ -163,8 +161,7 @@ function normalizeRecord(item) {
     createdAt: Number(item.createdAt),
     updatedAt: Number.isFinite(Number(item.updatedAt)) ? Number(item.updatedAt) : Number(item.createdAt),
     bookId: typeof item.bookId === 'string' && item.bookId !== '' ? item.bookId : 'book_default',
-    accountId: typeof item.accountId === 'string' && item.accountId !== '' ? item.accountId : 'account_cash_book_default',
-    images: Array.isArray(item.images) ? item.images.slice() : []
+    accountId: typeof item.accountId === 'string' && item.accountId !== '' ? item.accountId : 'account_cash_book_default'
   };
 }
 

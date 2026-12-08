@@ -5,7 +5,6 @@ const categoryStore = require('../../utils/category-store.js');
 const validation = require('../../utils/validation.js');
 const bookStore = require('../../utils/book-store.js');
 const accountStore = require('../../utils/account-store.js');
-const imageStore = require('../../utils/image-store.js');
 
 const ledgerStore = store.createLedgerStore({ storageKey: 'ledger_records_v1' });
 
@@ -49,7 +48,6 @@ Component({
     accountIndex: 0,
     accountId: '',
     accountName: '',
-    images: [],
     submitting: false,
     errors: {
       amount: '',
@@ -80,8 +78,7 @@ Component({
           accountNames: accounts.map((item) => item.name),
           accountIndex: this.accountIndex(accounts, defaultAccountId),
           accountId: defaultAccountId,
-          accountName: this.accountLabel(accounts, defaultAccountId),
-          images: []
+          accountName: this.accountLabel(accounts, defaultAccountId)
         });
         return;
       }
@@ -134,8 +131,7 @@ Component({
         accountNames: targetAccounts.map((item) => item.name),
         accountIndex: this.accountIndex(targetAccounts, targetAccountId),
         accountId: targetAccountId,
-        accountName: this.accountLabel(targetAccounts, targetAccountId),
-        images: Array.isArray(target.images) ? target.images.slice() : []
+        accountName: this.accountLabel(targetAccounts, targetAccountId)
       });
     }
   },
@@ -157,45 +153,6 @@ Component({
         }
       }
       return accounts.length > 0 ? accounts[0].name : '现金';
-    },
-
-    onChooseImage() {
-      const remain = 9 - this.data.images.length;
-      if (remain <= 0) {
-        wx.showToast({ title: '最多 9 张图片', icon: 'none' });
-        return;
-      }
-      wx.chooseMedia({
-        count: remain,
-        mediaType: ['image'],
-        sourceType: ['album', 'camera'],
-        success: (res) => {
-          const temps = (res.tempFiles || []).map((item) => item.tempFilePath).filter(Boolean);
-          const saved = imageStore.saveImages(temps);
-          if (saved.length === 0) {
-            wx.showToast({ title: '图片保存失败', icon: 'none' });
-            return;
-          }
-          this.setData({ images: this.data.images.concat(saved) });
-        },
-        fail: () => {}
-      });
-    },
-
-    onRemoveImage(e) {
-      const index = Number(e.currentTarget.dataset.index);
-      const images = this.data.images.slice();
-      if (index < 0 || index >= images.length) {
-        return;
-      }
-      const removed = images.splice(index, 1);
-      imageStore.removeImages(removed);
-      this.setData({ images: images });
-    },
-
-    onPreviewImage(e) {
-      const index = Number(e.currentTarget.dataset.index);
-      wx.previewImage({ current: this.data.images[index], urls: this.data.images });
     },
 
     onAccountChange(e) {
@@ -282,8 +239,7 @@ Component({
         note: this.data.note,
         date: this.data.date,
         bookId: this.data.bookId,
-        accountId: this.data.accountId,
-        images: this.data.images || []
+        accountId: this.data.accountId
       };
 
       this.setData({ submitting: true });
@@ -313,8 +269,7 @@ Component({
           note: payload.note,
           date: payload.date,
           bookId: payload.bookId,
-          accountId: payload.accountId,
-          images: payload.images
+          accountId: payload.accountId
         };
         const saved = storage.saveRecord(record);
         finish(Boolean(saved), '已更新');

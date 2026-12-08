@@ -7,9 +7,7 @@ const cases = [
   require('./views.test.js'),
   require('./book-account.test.js'),
   require('./export.test.js'),
-  require('./recurring.test.js'),
-  require('./cloud-sync.test.js'),
-  require('./image.test.js')
+  require('./recurring.test.js')
 ];
 
 async function main() {
