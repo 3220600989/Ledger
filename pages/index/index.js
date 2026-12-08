@@ -1,6 +1,8 @@
-// index.js - 记账首页
+// index.js - 记账首页（统计 / 筛选 / 图表 / 预算 / 加载态）
 const store = require('../../utils/ledger-store.js');
 const storage = require('../../utils/storage.js');
+const categoryStore = require('../../utils/category-store.js');
+const budgetStore = require('../../utils/budget-store.js');
 
 const ledgerStore = store.createLedgerStore({ storageKey: 'ledger_records_v1' });
 const WEEK_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
@@ -34,6 +36,93 @@ function makeDateLabel(date, todayStr, yesterdayStr) {
   return short + ' · ' + week;
 }
 
+// 近 6 个月收支趋势，柱状高度按最大值的比例换算为 rpx
+function buildTrend(year, month, allRecords) {
+  const list = [];
+  for (let i = 5; i >= 0; i -= 1) {
+    const d = new Date(Number(year), Number(month) - 1 - i, 1);
+    const y = d.getFullYear();
+    const m = d.getMonth() + 1;
+    const prefix = monthPrefixOf(y, m);
+    let income = 0;
+    let expense = 0;
+    (allRecords || []).forEach((record) => {
+      if (!record || typeof record.date !== 'string' || record.date.indexOf(prefix) !== 0) {
+        return;
+      }
+      if (record.type === 'income') {
+        income += Number(record.amount) || 0;
+      } else {
+        expense += Number(record.amount) || 0;
+      }
+    });
+    list.push({
+      key: prefix,
+      label: m + '月',
+      income: income,
+      expense: expense,
+      incomeHeight: 4,
+      expenseHeight: 4
+    });
+  }
+  let max = 1;
+  list.forEach((item) => {
+    max = Math.max(max, item.income, item.expense);
+  });
+  list.forEach((item) => {
+    item.incomeHeight = Math.max(4, Math.round(item.income / max * 150));
+    item.expenseHeight = Math.max(4, Math.round(item.expense / max * 150));
+    item.incomeShort = shortAmount(item.income);
+    item.expenseShort = shortAmount(item.expense);
+  });
+  return list;
+}
+
+function shortAmount(cents) {
+  const value = Number(cents) || 0;
+  if (value >= 1000000) {
+    return (value / 1000000).toFixed(1) + '万';
+  }
+  if (value >= 100000) {
+    return (value / 10000).toFixed(0) + '千';
+  }
+  return String(Math.round(value / 100));
+}
+
+// 按分类汇总支出占比
+function buildCategoryStats(records) {
+  const buckets = {};
+  let total = 0;
+  (records || []).forEach((record) => {
+    if (!record || record.type !== 'expense') {
+      return;
+    }
+    const amount = Number(record.amount) || 0;
+    const category = categoryStore.findCategory('expense', record.category);
+    if (!buckets[category.key]) {
+      buckets[category.key] = {
+        key: category.key,
+        icon: category.icon,
+        name: category.name,
+        amount: 0,
+        pct: 0,
+        barWidth: 0,
+        amountText: '0.00'
+      };
+    }
+    buckets[category.key].amount += amount;
+    total += amount;
+  });
+  const list = Object.keys(buckets).map((key) => buckets[key]);
+  list.sort((a, b) => b.amount - a.amount);
+  list.forEach((item) => {
+    item.pct = total > 0 ? Math.round(item.amount / total * 100) : 0;
+    item.barWidth = item.pct;
+    item.amountText = store.formatAmount(item.amount);
+  });
+  return list;
+}
+
 Component({
   data: {
     viewYear: 0,
@@ -41,13 +130,34 @@ Component({
     monthPrefix: '',
     monthLabel: '',
     isCurrentMonth: true,
+    today: '',
     stats: {
       income: '0.00',
       expense: '0.00',
       balance: '0.00'
     },
     groups: [],
-    isEmpty: true
+    isEmpty: true,
+    emptyText: '',
+    emptyHint: '',
+    loading: true,
+    loadError: '',
+    showFilter: false,
+    keyword: '',
+    filterCategory: '',
+    startDate: '',
+    endDate: '',
+    filterActive: false,
+    filterCount: 0,
+    filterCategories: [],
+    budgetCents: 0,
+    budgetText: '',
+    budgetPct: 0,
+    budgetOver: false,
+    budgetRemainText: '',
+    budgetOverText: '',
+    trend: [],
+    categoryStats: []
   },
 
   lifetimes: {
@@ -55,7 +165,8 @@ Component({
       const now = new Date();
       this.setData({
         viewYear: now.getFullYear(),
-        viewMonth: now.getMonth() + 1
+        viewMonth: now.getMonth() + 1,
+        today: dateString(now)
       });
       this.syncMonthView();
     }
@@ -80,18 +191,59 @@ Component({
     },
 
     loadRecords() {
+      if (!this.data.viewYear || !this.data.viewMonth) {
+        return;
+      }
+      this.setData({ loading: true, loadError: '' });
+      const year = this.data.viewYear;
+      const month = this.data.viewMonth;
+
       // 先走数据层，保证首次打开时种子数据写入并完成字段校验
       ledgerStore.list().then((result) => {
         if (result.error) {
-          wx.showToast({ title: '读取账本失败', icon: 'none' });
-          return;
+          throw new Error('读取账本失败：' + (result.error.message || '未知错误'));
         }
-        const records = storage.getMonthRecords(this.data.viewYear, this.data.viewMonth);
-        this.buildView(records);
+        const all = storage.getRecords();
+        const monthRecords = storage.getMonthRecords(year, month);
+        const budget = budgetStore.getMonthBudget(year, month);
+        this.buildView(monthRecords, all, budget);
+        this.setData({ loading: false });
+      }).catch((error) => {
+        this.setData({
+          loading: false,
+          loadError: error && error.message ? error.message : '读取账本失败'
+        });
       });
     },
 
-    buildView(records) {
+    applyFilters(records) {
+      const keyword = String(this.data.keyword || '').trim().toLowerCase();
+      const category = String(this.data.filterCategory || '');
+      const start = String(this.data.startDate || '');
+      const end = String(this.data.endDate || '');
+      return (records || []).filter((record) => {
+        if (keyword) {
+          const info = categoryStore.findCategory(record.type, record.category);
+          const haystack = String(record.note || '') + ' ' + info.name;
+          if (haystack.toLowerCase().indexOf(keyword) < 0) {
+            return false;
+          }
+        }
+        if (category && record.category !== category) {
+          return false;
+        }
+        if (start && record.date < start) {
+          return false;
+        }
+        if (end && record.date > end) {
+          return false;
+        }
+        return true;
+      });
+    },
+
+    buildView(monthRecords, allRecords, budgetCents) {
+      const filtered = this.applyFilters(monthRecords);
       const now = new Date();
       const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
       const todayStr = dateString(now);
@@ -101,7 +253,7 @@ Component({
       let expense = 0;
       const buckets = {};
 
-      records.slice().sort((a, b) => {
+      filtered.slice().sort((a, b) => {
         if (a.date === b.date) {
           return Number(b.createdAt) - Number(a.createdAt);
         }
@@ -113,9 +265,10 @@ Component({
           expense += Number(record.amount) || 0;
         }
 
-        const category = store.findCategory(record.type, record.category);
+        const category = categoryStore.findCategory(record.type, record.category);
         const item = {
           id: record.id,
+          icon: category.icon,
           categoryName: category.name,
           note: record.note || category.name,
           isIncome: record.type === 'income',
@@ -133,6 +286,23 @@ Component({
         items: buckets[date]
       }));
 
+      const budget = Number(budgetCents) || 0;
+      const budgetOver = budget > 0 && expense > budget;
+      const filterActive = this.data.keyword !== ''
+        || this.data.filterCategory !== ''
+        || this.data.startDate !== ''
+        || this.data.endDate !== '';
+
+      const seen = {};
+      const filterCategories = [];
+      (allRecords || []).forEach((record) => {
+        const info = categoryStore.findCategory(record.type, record.category);
+        if (!seen[info.key]) {
+          seen[info.key] = true;
+          filterCategories.push(info);
+        }
+      });
+
       this.setData({
         stats: {
           income: store.formatAmount(income),
@@ -140,8 +310,25 @@ Component({
           balance: store.formatAmount(income - expense)
         },
         groups: groups,
-        isEmpty: groups.length === 0
+        isEmpty: groups.length === 0,
+        emptyText: filterActive ? '没有匹配的记录' : this.data.monthLabel + '还没有记账记录',
+        emptyHint: filterActive ? '试试修改筛选条件' : '点击下方 + 记下第一笔',
+        filterActive: filterActive,
+        filterCount: filtered.length,
+        filterCategories: filterCategories,
+        trend: buildTrend(this.data.viewYear, this.data.viewMonth, allRecords),
+        categoryStats: buildCategoryStats(filtered),
+        budgetCents: budget,
+        budgetText: budget > 0 ? store.formatAmount(budget) : '',
+        budgetPct: budget > 0 ? Math.min(100, Math.round(expense / budget * 100)) : 0,
+        budgetOver: budgetOver,
+        budgetRemainText: budget > 0 ? store.formatAmount(Math.max(0, budget - expense)) : '',
+        budgetOverText: budget > 0 ? store.formatAmount(Math.max(0, expense - budget)) : ''
       });
+    },
+
+    onRetry() {
+      this.loadRecords();
     },
 
     onMonthChange(e) {
@@ -166,6 +353,52 @@ Component({
       });
       this.syncMonthView();
       this.loadRecords();
+    },
+
+    onToggleFilter() {
+      this.setData({ showFilter: !this.data.showFilter });
+    },
+
+    onKeywordInput(e) {
+      this.setData({ keyword: e.detail.value || '', filterActive: true });
+      this.refreshFiltered();
+    },
+
+    onCategoryFilterTap(e) {
+      this.setData({ filterCategory: e.currentTarget.dataset.key || '' });
+      this.refreshFiltered();
+    },
+
+    onStartDateChange(e) {
+      this.setData({ startDate: e.detail.value || '' });
+      this.refreshFiltered();
+    },
+
+    onEndDateChange(e) {
+      this.setData({ endDate: e.detail.value || '' });
+      this.refreshFiltered();
+    },
+
+    onResetFilter() {
+      this.setData({
+        keyword: '',
+        filterCategory: '',
+        startDate: '',
+        endDate: ''
+      });
+      this.refreshFiltered();
+    },
+
+    refreshFiltered() {
+      const all = storage.getRecords();
+      const monthRecords = storage.getMonthRecords(this.data.viewYear, this.data.viewMonth);
+      const budget = budgetStore.getMonthBudget(this.data.viewYear, this.data.viewMonth);
+      this.buildView(monthRecords, all, budget);
+    },
+
+    onBudgetTap() {
+      const key = budgetStore.monthKey(this.data.viewYear, this.data.viewMonth);
+      wx.navigateTo({ url: '/pages/settings/settings?month=' + encodeURIComponent(key) });
     },
 
     onRecordAction(e) {
@@ -211,3 +444,9 @@ Component({
     }
   }
 });
+
+module.exports = {
+  buildTrend: buildTrend,
+  buildCategoryStats: buildCategoryStats,
+  shortAmount: shortAmount
+};

@@ -4,67 +4,168 @@
 <scroll-view class="scrollarea" scroll-y type="list">
   <view class="page">
 
-    <!-- 顶部统计卡片，可切换月份 -->
-    <view class="stats-card">
-      <view class="stats-header">
-        <view class="month-switcher">
-          <view class="month-arrow" data-delta="-1" bindtap="onMonthChange" hover-class="month-arrow-hover" aria-label="上个月">
-            <text>‹</text>
-          </view>
-          <text class="stats-title">{{monthLabel}}</text>
-          <view class="month-arrow" data-delta="1" bindtap="onMonthChange" hover-class="month-arrow-hover" aria-label="下个月">
-            <text>›</text>
-          </view>
-        </view>
-        <text wx:if="{{isCurrentMonth}}" class="stats-tag">本月</text>
-        <view wx:else class="back-current" bindtap="onBackToCurrent" hover-class="back-current-hover">回到本月</view>
-      </view>
-      <view class="stats-row">
-        <view class="stat-item">
-          <text class="stat-label">收入</text>
-          <text class="stat-value income">¥{{stats.income}}</text>
-        </view>
-        <view class="stat-divider"></view>
-        <view class="stat-item">
-          <text class="stat-label">支出</text>
-          <text class="stat-value expense">¥{{stats.expense}}</text>
-        </view>
-        <view class="stat-divider"></view>
-        <view class="stat-item">
-          <text class="stat-label">结余</text>
-          <text class="stat-value balance">¥{{stats.balance}}</text>
-        </view>
-      </view>
+    <!-- 加载态 -->
+    <view wx:if="{{loading}}" class="state-card">
+      <view class="skeleton skeleton-lg"></view>
+      <view class="skeleton skeleton-md"></view>
+      <view class="skeleton skeleton-sm"></view>
+      <view class="skeleton skeleton-md"></view>
+      <text class="state-text">正在读取账本…</text>
     </view>
 
-    <!-- 记录列表：按日期分组，长按记录可编辑或删除 -->
-    <view class="list-section" wx:if="{{!isEmpty}}">
-      <view class="date-group" wx:for="{{groups}}" wx:for-item="group" wx:key="date">
-        <view class="date-header">
-          <text class="date-label">{{group.label}}</text>
-        </view>
-        <view class="record-list">
-          <view class="record-item" wx:for="{{group.items}}" wx:for-item="record" wx:key="id" data-id="{{record.id}}" data-label="{{record.categoryName}} · {{record.note}}" bindlongpress="onRecordAction" hover-class="record-item-hover">
-            <view class="record-icon {{record.isIncome ? 'is-income' : 'is-expense'}}">
-              <text class="icon-text">{{record.icon}}</text>
-            </view>
-            <view class="record-info">
-              <text class="record-name">{{record.categoryName}}</text>
-              <text class="record-note">{{record.note}}</text>
-            </view>
-            <text class="record-amount {{record.isIncome ? 'income' : 'expense'}}">{{record.amountText}}</text>
-          </view>
-        </view>
-      </view>
-      <view class="list-end">— 已显示全部记录 · 长按可编辑或删除 —</view>
+    <!-- 错误态 -->
+    <view wx:elif="{{loadError}}" class="state-card">
+      <text class="state-icon">⚠️</text>
+      <text class="state-text">{{loadError}}</text>
+      <view class="retry-button" bindtap="onRetry" hover-class="retry-button-hover">重新加载</view>
     </view>
 
-    <!-- 空状态 -->
-    <view class="empty-state" wx:else>
-      <text class="empty-icon">🧾</text>
-      <text class="empty-text">{{monthLabel}}还没有记账记录</text>
-      <text class="empty-hint">点击下方 + 记下第一笔</text>
-    </view>
+    <block wx:else>
+      <!-- 顶部统计卡片，可切换月份 -->
+      <view class="stats-card">
+        <view class="stats-header">
+          <view class="month-switcher">
+            <view class="month-arrow" data-delta="-1" bindtap="onMonthChange" hover-class="month-arrow-hover" aria-label="上个月">
+              <text>‹</text>
+            </view>
+            <text class="stats-title">{{monthLabel}}</text>
+            <view class="month-arrow" data-delta="1" bindtap="onMonthChange" hover-class="month-arrow-hover" aria-label="下个月">
+              <text>›</text>
+            </view>
+          </view>
+          <text wx:if="{{isCurrentMonth}}" class="stats-tag">本月</text>
+          <view wx:else class="back-current" bindtap="onBackToCurrent" hover-class="back-current-hover">回到本月</view>
+        </view>
+
+        <view class="stats-row">
+          <view class="stat-item">
+            <text class="stat-label">收入</text>
+            <text class="stat-value income">¥{{stats.income}}</text>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <text class="stat-label">支出</text>
+            <text class="stat-value expense">¥{{stats.expense}}</text>
+          </view>
+          <view class="stat-divider"></view>
+          <view class="stat-item">
+            <text class="stat-label">结余</text>
+            <text class="stat-value balance">¥{{stats.balance}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{filterActive}}" class="filter-banner">
+          <text>当前为筛选结果 · {{filterCount}} 笔</text>
+          <text class="filter-clear" bindtap="onResetFilter">清除筛选</text>
+        </view>
+
+        <!-- 月度预算进度 -->
+        <view wx:if="{{budgetCents > 0}}" class="budget-block">
+          <view class="budget-line">
+            <text class="budget-label">月度预算 ¥{{budgetText}}</text>
+            <text class="{{budgetOver ? 'budget-over' : 'budget-remain'}}">
+              {{budgetOver ? '已超支 ¥' + budgetOverText : '剩余 ¥' + budgetRemainText}}
+            </text>
+          </view>
+          <view class="budget-track">
+            <view class="budget-fill {{budgetOver ? 'over' : ''}}" style="width:{{budgetPct}}%"></view>
+          </view>
+          <view wx:if="{{budgetOver}}" class="budget-warning">本月支出已超过预算，注意控制开销</view>
+        </view>
+        <view wx:else class="budget-link" bindtap="onBudgetTap" hover-class="budget-link-hover">未设置本月预算 · 去设置 ›</view>
+      </view>
+
+      <!-- 统计图表 -->
+      <view class="chart-card">
+        <view class="card-title">近 6 个月趋势</view>
+        <view class="trend-chart">
+          <view class="trend-col" wx:for="{{trend}}" wx:key="key">
+            <view class="trend-bars">
+              <view class="trend-bar income-bar" style="height:{{item.incomeHeight}}rpx"></view>
+              <view class="trend-bar expense-bar" style="height:{{item.expenseHeight}}rpx"></view>
+            </view>
+            <text class="trend-label">{{item.label}}</text>
+            <text class="trend-value income">{{item.incomeShort}}</text>
+            <text class="trend-value expense">{{item.expenseShort}}</text>
+          </view>
+        </view>
+        <view class="chart-legend">
+          <view class="legend-item"><view class="legend-dot income-dot"></view><text>收入</text></view>
+          <view class="legend-item"><view class="legend-dot expense-dot"></view><text>支出</text></view>
+        </view>
+
+        <view class="card-divider"></view>
+        <view class="card-title">支出分类占比</view>
+        <view wx:if="{{categoryStats.length > 0}}" class="category-stats">
+          <view class="cat-row" wx:for="{{categoryStats}}" wx:key="key">
+            <text class="cat-icon">{{item.icon}}</text>
+            <text class="cat-name">{{item.name}}</text>
+            <view class="cat-track"><view class="cat-fill" style="width:{{item.barWidth}}%"></view></view>
+            <text class="cat-amount">{{item.pct}}%</text>
+          </view>
+        </view>
+        <view wx:else class="chart-empty">{{monthLabel}}暂无支出记录</view>
+      </view>
+
+      <!-- 搜索与筛选 -->
+      <view class="filter-card">
+        <view class="filter-header" bindtap="onToggleFilter" hover-class="filter-header-hover">
+          <text class="filter-title">搜索与筛选</text>
+          <text class="filter-toggle">{{showFilter ? '收起' : '展开'}} {{filterActive ? '· 已启用' : ''}}</text>
+        </view>
+        <view wx:if="{{showFilter}}" class="filter-panel">
+          <input class="filter-input" value="{{keyword}}" bindinput="onKeywordInput" maxlength="30" placeholder="搜索备注或分类名称" placeholder-class="filter-placeholder" />
+
+          <view class="filter-subtitle">分类</view>
+          <view class="filter-chips">
+            <view class="chip {{filterCategory === '' ? 'active' : ''}}" data-key="" bindtap="onCategoryFilterTap" hover-class="chip-hover">全部</view>
+            <view class="chip {{filterCategory === item.key ? 'active' : ''}}" wx:for="{{filterCategories}}" wx:key="key" data-key="{{item.key}}" bindtap="onCategoryFilterTap" hover-class="chip-hover">{{item.icon}} {{item.name}}</view>
+          </view>
+
+          <view class="filter-subtitle">日期范围</view>
+          <view class="date-range">
+            <picker mode="date" value="{{startDate || today}}" end="{{today}}" bindchange="onStartDateChange">
+              <view class="range-value">{{startDate || '开始日期'}}</view>
+            </picker>
+            <text class="range-sep">至</text>
+            <picker mode="date" value="{{endDate || today}}" end="{{today}}" bindchange="onEndDateChange">
+              <view class="range-value">{{endDate || '结束日期'}}</view>
+            </picker>
+          </view>
+
+          <view class="filter-reset" bindtap="onResetFilter" hover-class="filter-reset-hover">清除全部筛选</view>
+        </view>
+      </view>
+
+      <!-- 记录列表：按日期分组，长按记录可编辑或删除 -->
+      <view class="list-section" wx:if="{{!isEmpty}}">
+        <view class="date-group" wx:for="{{groups}}" wx:for-item="group" wx:key="date">
+          <view class="date-header">
+            <text class="date-label">{{group.label}}</text>
+          </view>
+          <view class="record-list">
+            <view class="record-item" wx:for="{{group.items}}" wx:for-item="record" wx:key="id" data-id="{{record.id}}" data-label="{{record.categoryName}} · {{record.note}}" bindlongpress="onRecordAction" hover-class="record-item-hover">
+              <view class="record-icon {{record.isIncome ? 'is-income' : 'is-expense'}}">
+                <text class="icon-text">{{record.icon}}</text>
+              </view>
+              <view class="record-info">
+                <text class="record-name">{{record.categoryName}}</text>
+                <text class="record-note">{{record.note}}</text>
+              </view>
+              <text class="record-amount {{record.isIncome ? 'income' : 'expense'}}">{{record.amountText}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="list-end">— 已显示全部记录 · 长按可编辑或删除 —</view>
+      </view>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:else>
+        <text class="empty-icon">🧾</text>
+        <text class="empty-text">{{emptyText}}</text>
+        <text class="empty-hint">{{emptyHint}}</text>
+      </view>
+    </block>
 
   </view>
 </scroll-view>

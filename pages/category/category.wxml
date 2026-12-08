@@ -1,0 +1,41 @@
+<!--category.wxml - 分类管理-->
+<navigation-bar title="分类管理" back="{{true}}" color="black" background="#F7F8FA"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="page">
+
+    <view class="type-switch">
+      <view class="type-option {{type === 'expense' ? 'active-expense' : ''}}" data-type="expense" bindtap="onTypeChange">
+        <text>支出分类</text>
+      </view>
+      <view class="type-option {{type === 'income' ? 'active-income' : ''}}" data-type="income" bindtap="onTypeChange">
+        <text>收入分类</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">当前分类（{{categories.length}}）</view>
+      <view class="category-list">
+        <view class="category-row" wx:for="{{categories}}" wx:key="key">
+          <view class="cat-icon"><text>{{item.icon}}</text></view>
+          <text class="cat-name">{{item.name}}</text>
+          <view class="delete-button" data-key="{{item.key}}" data-name="{{item.name}}" bindtap="onRemove" hover-class="delete-hover" aria-label="删除分类">×</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">新增分类</view>
+      <view class="icon-grid">
+        <view class="icon-option {{selectedIcon === item ? 'selected' : ''}}" wx:for="{{iconOptions}}" wx:key="*this" data-icon="{{item}}" bindtap="onIconTap">
+          <text>{{item}}</text>
+        </view>
+      </view>
+      <input class="name-input" value="{{nameInput}}" bindinput="onNameInput" maxlength="8" placeholder="输入分类名称（最多 8 字）" placeholder-class="name-placeholder" />
+      <view class="add-category-button" bindtap="onAdd" hover-class="add-category-hover">添加分类</view>
+    </view>
+
+    <view class="reset-button" bindtap="onReset" hover-class="reset-hover">恢复默认分类</view>
+
+  </view>
+</scroll-view>

@@ -1,8 +1,23 @@
-// add.js - 新增 / 编辑记录页
+// add.js - 新增 / 编辑记录页（字段校验 + 自定义分类）
 const store = require('../../utils/ledger-store.js');
 const storage = require('../../utils/storage.js');
+const categoryStore = require('../../utils/category-store.js');
+const validation = require('../../utils/validation.js');
 
 const ledgerStore = store.createLedgerStore({ storageKey: 'ledger_records_v1' });
+
+function firstKey(list) {
+  return list.length > 0 ? list[0].key : '';
+}
+
+function findInList(list, key) {
+  for (let i = 0; i < list.length; i += 1) {
+    if (list[i].key === key) {
+      return true;
+    }
+  }
+  return false;
+}
 
 Component({
   // 页面路径参数：/pages/add/add?id=xxx 时进入编辑模式
@@ -18,20 +33,33 @@ Component({
     saveText: '保存记录',
     editingId: '',
     type: 'expense',
-    categories: store.CATEGORIES.expense,
-    selectedCategory: 'food',
+    categories: [],
+    selectedCategory: '',
     amountInput: '',
     note: '',
     date: '',
-    submitting: false
+    today: '',
+    submitting: false,
+    errors: {
+      amount: '',
+      category: '',
+      date: ''
+    }
   },
 
   lifetimes: {
     attached() {
       const today = store.todayString();
       const id = this.data.id;
+      const categories = categoryStore.getCategories('expense');
+
       if (!id) {
-        this.setData({ date: today });
+        this.setData({
+          date: today,
+          today: today,
+          categories: categories,
+          selectedCategory: firstKey(categories)
+        });
         return;
       }
 
@@ -46,18 +74,29 @@ Component({
 
       if (!target) {
         wx.showToast({ title: '记录不存在', icon: 'none' });
-        this.setData({ date: today });
+        this.setData({
+          date: today,
+          today: today,
+          categories: categories,
+          selectedCategory: firstKey(categories)
+        });
         return;
       }
 
       const type = target.type === 'income' ? 'income' : 'expense';
+      const list = categoryStore.getCategories(type);
+      const selected = findInList(list, target.category)
+        ? target.category
+        : firstKey(list);
+
       this.setData({
         editingId: String(target.id),
         pageTitle: '编辑记录',
         saveText: '保存修改',
         type: type,
-        categories: store.CATEGORIES[type],
-        selectedCategory: target.category,
+        today: today,
+        categories: list,
+        selectedCategory: selected,
         amountInput: store.formatAmount(target.amount),
         note: target.note || '',
         date: target.date || today
@@ -68,23 +107,30 @@ Component({
   methods: {
     onTypeChange(e) {
       const type = e.currentTarget.dataset.type;
-      const list = type === 'income' ? store.CATEGORIES.income : store.CATEGORIES.expense;
+      const list = categoryStore.getCategories(type);
       this.setData({
         type: type,
         categories: list,
-        selectedCategory: list[0].key
+        selectedCategory: firstKey(list),
+        errors: {
+          amount: this.data.errors.amount,
+          category: '',
+          date: this.data.errors.date
+        }
       });
     },
 
     onCategoryTap(e) {
       this.setData({
-        selectedCategory: e.currentTarget.dataset.key
+        selectedCategory: e.currentTarget.dataset.key,
+        'errors.category': ''
       });
     },
 
     onAmountInput(e) {
       this.setData({
-        amountInput: e.detail.value
+        amountInput: e.detail.value,
+        'errors.amount': ''
       });
     },
 
@@ -96,7 +142,8 @@ Component({
 
     onDateChange(e) {
       this.setData({
-        date: e.detail.value
+        date: e.detail.value,
+        'errors.date': ''
       });
     },
 
@@ -104,14 +151,26 @@ Component({
       if (this.data.submitting) {
         return;
       }
-      const yuan = Number(this.data.amountInput);
-      if (!Number.isFinite(yuan) || yuan <= 0) {
-        wx.showToast({ title: '请输入有效金额', icon: 'none' });
+
+      const result = validation.validateRecordForm({
+        amount: this.data.amountInput,
+        date: this.data.date,
+        category: this.data.selectedCategory
+      }, this.data.categories);
+
+      if (!result.valid) {
+        this.setData({ errors: result.errors });
+        const messages = [
+          result.errors.amount,
+          result.errors.category,
+          result.errors.date
+        ].filter(Boolean);
+        wx.showToast({ title: messages[0] || '请检查填写内容', icon: 'none' });
         return;
       }
 
       const payload = {
-        amount: Math.round(yuan * 100),
+        amount: result.cents,
         type: this.data.type,
         category: this.data.selectedCategory,
         note: this.data.note,
@@ -150,8 +209,8 @@ Component({
         return;
       }
 
-      ledgerStore.create(payload).then((result) => {
-        finish(!result.error, result.error ? '保存失败' : '已记账');
+      ledgerStore.create(payload).then((result2) => {
+        finish(!result2.error, result2.error ? '保存失败' : '已记账');
       });
     }
   }
