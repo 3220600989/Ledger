@@ -221,3 +221,115 @@ page {
   margin-bottom: 20rpx;
   margin-left: 8rpx;
 }
+
+/* 归属：账本与账户 */
+.belong-card {
+  margin-top: 24rpx;
+  padding: 12rpx 28rpx;
+}
+
+.belong-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  border-bottom: 1rpx solid #F0F2F5;
+}
+
+.belong-row:last-child {
+  border-bottom: none;
+}
+
+.belong-value {
+  font-size: 28rpx;
+  color: #1F2D3D;
+}
+
+.belong-picker {
+  flex-direction: row;
+  align-items: center;
+  display: flex;
+}
+
+/* 图片凭证 */
+.image-card {
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx;
+}
+
+.image-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.image-count {
+  font-size: 24rpx;
+  color: #9AA5B1;
+}
+
+.image-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-top: 20rpx;
+}
+
+.image-item {
+  width: 150rpx;
+  height: 150rpx;
+  margin-right: 16rpx;
+  margin-bottom: 16rpx;
+  position: relative;
+}
+
+.image-thumb {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 16rpx;
+  background: #F2F5F9;
+}
+
+.image-remove {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: #E5484D;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  text-align: center;
+  line-height: 40rpx;
+}
+
+.image-add {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: 16rpx;
+  border: 2rpx dashed #C9D3E0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16rpx;
+}
+
+.image-add-hover {
+  background: #F5F8FF;
+}
+
+.image-add-plus {
+  font-size: 52rpx;
+  color: #9AA5B1;
+  line-height: 1;
+}
+
+.image-add-text {
+  font-size: 22rpx;
+  color: #9AA5B1;
+  margin-top: 8rpx;
+}

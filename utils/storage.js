@@ -3,9 +3,13 @@
 // 与项目现有账本共用同一个存储 key 和记录结构，保证数据兼容。
 //
 // 记录结构：
-// { id, amount(分), type: 'expense'|'income', category, note, date: 'YYYY-MM-DD', createdAt, updatedAt }
+// { id, amount(分), type: 'expense'|'income', category, note, date: 'YYYY-MM-DD', createdAt, updatedAt,
+//   bookId, accountId, images }
+// 老数据迁移：读取时缺失的 bookId/accountId/images 补默认值，不修改已存数据。
 
 var STORAGE_KEY = 'ledger_records_v1';
+var DEFAULT_BOOK_ID = 'book_default';
+var DEFAULT_ACCOUNT_ID = 'account_cash_book_default';
 
 function pad(n) {
   return n < 10 ? '0' + n : String(n);
@@ -21,9 +25,32 @@ function generateId() {
   return 'txn_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
 }
 
-function readAll() {
+function readAll(includeDeleted) {
   var value = wx.getStorageSync(STORAGE_KEY);
-  return Array.isArray(value) ? value : [];
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  var result = [];
+  value.forEach(function (item) {
+    if (!item || typeof item !== 'object') {
+      return;
+    }
+    if (item.deleted === true && includeDeleted !== true) {
+      return;
+    }
+    var record = Object.assign({}, item);
+    if (typeof record.bookId !== 'string' || record.bookId === '') {
+      record.bookId = DEFAULT_BOOK_ID;
+    }
+    if (typeof record.accountId !== 'string' || record.accountId === '') {
+      record.accountId = DEFAULT_ACCOUNT_ID;
+    }
+    if (!Array.isArray(record.images)) {
+      record.images = [];
+    }
+    result.push(record);
+  });
+  return result;
 }
 
 function writeAll(records) {
@@ -40,7 +67,7 @@ function saveRecord(record) {
     return null;
   }
 
-  var records = readAll();
+  var records = readAll(true);
   var now = Date.now();
   var id = record.id !== undefined && record.id !== null && String(record.id) !== ''
     ? String(record.id)
@@ -61,6 +88,12 @@ function saveRecord(record) {
     category: typeof record.category === 'string' ? record.category : 'other',
     note: typeof record.note === 'string' ? record.note : '',
     date: typeof record.date === 'string' && record.date !== '' ? record.date : todayString(),
+    bookId: typeof record.bookId === 'string' && record.bookId !== '' ? record.bookId : DEFAULT_BOOK_ID,
+    accountId: typeof record.accountId === 'string' && record.accountId !== '' ? record.accountId : DEFAULT_ACCOUNT_ID,
+    images: Array.isArray(record.images) ? record.images.slice() : [],
+    source: typeof record.source === 'string' && record.source !== '' ? record.source : '',
+    ruleId: typeof record.ruleId === 'string' && record.ruleId !== '' ? record.ruleId : '',
+    deleted: false,
     createdAt: existingIndex >= 0
       ? Number(records[existingIndex].createdAt) || now
       : (Number.isFinite(Number(record.createdAt)) && Number(record.createdAt) > 0
@@ -92,16 +125,29 @@ function getRecords() {
  * @returns {Boolean} 是否删除成功
  */
 function deleteRecord(id) {
-  var records = readAll();
+  var records = readAll(true);
   var target = String(id);
-  var next = records.filter(function (item) {
-    return item && String(item.id) !== target;
+  var found = false;
+  var now = Date.now();
+  records.forEach(function (item) {
+    if (item && String(item.id) === target && item.deleted !== true) {
+      item.deleted = true;
+      item.updatedAt = now;
+      found = true;
+    }
   });
-  if (next.length === records.length) {
+  if (!found) {
     return false;
   }
-  writeAll(next);
+  writeAll(records);
   return true;
+}
+
+/**
+ * 同步专用：读取包括软删除记录在内的全量数据
+ */
+function getRecordsForSync() {
+  return readAll(true);
 }
 
 /**
@@ -122,9 +168,52 @@ function getMonthRecords(year, month) {
   });
 }
 
+/**
+ * 获取指定账本的记录。bookId 为空时返回全部。
+ */
+function getBookRecords(bookId) {
+  var target = String(bookId === undefined || bookId === null ? '' : bookId);
+  if (target === '') {
+    return readAll();
+  }
+  return readAll().filter(function (item) {
+    return item && String(item.bookId) === target;
+  });
+}
+
+/**
+ * 把某账本下的记录迁移到另一个账本（删除账本时用）。
+ * @returns {Number} 迁移的记录数
+ */
+function moveRecordsToBook(fromBookId, toBookId, toAccountId) {
+  var from = String(fromBookId === undefined || fromBookId === null ? '' : fromBookId);
+  var to = String(toBookId === undefined || toBookId === null ? '' : toBookId);
+  if (from === '' || to === '' || from === to) {
+    return 0;
+  }
+  var records = readAll();
+  var moved = 0;
+  records.forEach(function (item) {
+    if (item && String(item.bookId) === from) {
+      item.bookId = to;
+      if (typeof toAccountId === 'string' && toAccountId !== '') {
+        item.accountId = toAccountId;
+      }
+      moved += 1;
+    }
+  });
+  if (moved > 0) {
+    writeAll(records);
+  }
+  return moved;
+}
+
 module.exports = {
   saveRecord: saveRecord,
   getRecords: getRecords,
   deleteRecord: deleteRecord,
-  getMonthRecords: getMonthRecords
+  getMonthRecords: getMonthRecords,
+  getBookRecords: getBookRecords,
+  moveRecordsToBook: moveRecordsToBook,
+  getRecordsForSync: getRecordsForSync
 };

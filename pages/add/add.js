@@ -3,6 +3,9 @@ const store = require('../../utils/ledger-store.js');
 const storage = require('../../utils/storage.js');
 const categoryStore = require('../../utils/category-store.js');
 const validation = require('../../utils/validation.js');
+const bookStore = require('../../utils/book-store.js');
+const accountStore = require('../../utils/account-store.js');
+const imageStore = require('../../utils/image-store.js');
 
 const ledgerStore = store.createLedgerStore({ storageKey: 'ledger_records_v1' });
 
@@ -39,6 +42,14 @@ Component({
     note: '',
     date: '',
     today: '',
+    bookId: '',
+    bookName: '',
+    accounts: [],
+    accountNames: [],
+    accountIndex: 0,
+    accountId: '',
+    accountName: '',
+    images: [],
     submitting: false,
     errors: {
       amount: '',
@@ -52,13 +63,25 @@ Component({
       const today = store.todayString();
       const id = this.data.id;
       const categories = categoryStore.getCategories('expense');
+      const bookId = bookStore.getCurrentBookId();
+      const book = bookStore.getBook(bookId);
+      const accounts = accountStore.getAccounts(bookId);
+      const defaultAccountId = accountStore.getDefaultAccountId(bookId);
 
       if (!id) {
         this.setData({
           date: today,
           today: today,
           categories: categories,
-          selectedCategory: firstKey(categories)
+          selectedCategory: firstKey(categories),
+          bookId: bookId,
+          bookName: book ? book.name : '默认账本',
+          accounts: accounts,
+          accountNames: accounts.map((item) => item.name),
+          accountIndex: this.accountIndex(accounts, defaultAccountId),
+          accountId: defaultAccountId,
+          accountName: this.accountLabel(accounts, defaultAccountId),
+          images: []
         });
         return;
       }
@@ -89,6 +112,11 @@ Component({
         ? target.category
         : firstKey(list);
 
+      const targetBookId = String(target.bookId || bookId);
+      const targetBook = bookStore.getBook(targetBookId) || book;
+      const targetAccounts = accountStore.getAccounts(targetBookId);
+      const targetAccountId = String(target.accountId || accountStore.getDefaultAccountId(targetBookId));
+
       this.setData({
         editingId: String(target.id),
         pageTitle: '编辑记录',
@@ -99,12 +127,90 @@ Component({
         selectedCategory: selected,
         amountInput: store.formatAmount(target.amount),
         note: target.note || '',
-        date: target.date || today
+        date: target.date || today,
+        bookId: targetBookId,
+        bookName: targetBook ? targetBook.name : '默认账本',
+        accounts: targetAccounts,
+        accountNames: targetAccounts.map((item) => item.name),
+        accountIndex: this.accountIndex(targetAccounts, targetAccountId),
+        accountId: targetAccountId,
+        accountName: this.accountLabel(targetAccounts, targetAccountId),
+        images: Array.isArray(target.images) ? target.images.slice() : []
       });
     }
   },
 
   methods: {
+    accountIndex(accounts, id) {
+      for (let i = 0; i < accounts.length; i += 1) {
+        if (accounts[i].id === id) {
+          return i;
+        }
+      }
+      return 0;
+    },
+
+    accountLabel(accounts, id) {
+      for (let i = 0; i < accounts.length; i += 1) {
+        if (accounts[i].id === id) {
+          return accounts[i].name;
+        }
+      }
+      return accounts.length > 0 ? accounts[0].name : '现金';
+    },
+
+    onChooseImage() {
+      const remain = 9 - this.data.images.length;
+      if (remain <= 0) {
+        wx.showToast({ title: '最多 9 张图片', icon: 'none' });
+        return;
+      }
+      wx.chooseMedia({
+        count: remain,
+        mediaType: ['image'],
+        sourceType: ['album', 'camera'],
+        success: (res) => {
+          const temps = (res.tempFiles || []).map((item) => item.tempFilePath).filter(Boolean);
+          const saved = imageStore.saveImages(temps);
+          if (saved.length === 0) {
+            wx.showToast({ title: '图片保存失败', icon: 'none' });
+            return;
+          }
+          this.setData({ images: this.data.images.concat(saved) });
+        },
+        fail: () => {}
+      });
+    },
+
+    onRemoveImage(e) {
+      const index = Number(e.currentTarget.dataset.index);
+      const images = this.data.images.slice();
+      if (index < 0 || index >= images.length) {
+        return;
+      }
+      const removed = images.splice(index, 1);
+      imageStore.removeImages(removed);
+      this.setData({ images: images });
+    },
+
+    onPreviewImage(e) {
+      const index = Number(e.currentTarget.dataset.index);
+      wx.previewImage({ current: this.data.images[index], urls: this.data.images });
+    },
+
+    onAccountChange(e) {
+      const index = Number(e.detail.value);
+      const account = this.data.accounts[index];
+      if (!account) {
+        return;
+      }
+      this.setData({
+        accountId: account.id,
+        accountName: account.name,
+        accountIndex: index
+      });
+    },
+
     onTypeChange(e) {
       const type = e.currentTarget.dataset.type;
       const list = categoryStore.getCategories(type);
@@ -174,7 +280,10 @@ Component({
         type: this.data.type,
         category: this.data.selectedCategory,
         note: this.data.note,
-        date: this.data.date
+        date: this.data.date,
+        bookId: this.data.bookId,
+        accountId: this.data.accountId,
+        images: this.data.images || []
       };
 
       this.setData({ submitting: true });
@@ -202,7 +311,10 @@ Component({
           type: payload.type,
           category: payload.category,
           note: payload.note,
-          date: payload.date
+          date: payload.date,
+          bookId: payload.bookId,
+          accountId: payload.accountId,
+          images: payload.images
         };
         const saved = storage.saveRecord(record);
         finish(Boolean(saved), '已更新');

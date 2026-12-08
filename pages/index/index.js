@@ -3,6 +3,9 @@ const store = require('../../utils/ledger-store.js');
 const storage = require('../../utils/storage.js');
 const categoryStore = require('../../utils/category-store.js');
 const budgetStore = require('../../utils/budget-store.js');
+const bookStore = require('../../utils/book-store.js');
+const accountStore = require('../../utils/account-store.js');
+const imageStore = require('../../utils/image-store.js');
 
 const ledgerStore = store.createLedgerStore({ storageKey: 'ledger_records_v1' });
 const WEEK_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
@@ -157,7 +160,11 @@ Component({
     budgetRemainText: '',
     budgetOverText: '',
     trend: [],
-    categoryStats: []
+    categoryStats: [],
+    bookId: '',
+    bookName: '',
+    bookNames: [],
+    bookIndex: 0
   },
 
   lifetimes: {
@@ -168,6 +175,7 @@ Component({
         viewMonth: now.getMonth() + 1,
         today: dateString(now)
       });
+      this.syncBookView();
       this.syncMonthView();
     }
   },
@@ -179,6 +187,40 @@ Component({
   },
 
   methods: {
+    syncBookView() {
+      const books = bookStore.getBooks();
+      const currentId = bookStore.getCurrentBookId();
+      let index = 0;
+      for (let i = 0; i < books.length; i += 1) {
+        if (books[i].id === currentId) {
+          index = i;
+          break;
+        }
+      }
+      const current = books[index];
+      this.setData({
+        bookId: current ? current.id : '',
+        bookName: current ? current.name : '默认账本',
+        bookNames: books.map((item) => item.name),
+        bookIndex: index
+      });
+    },
+
+    onBookChange(e) {
+      const books = bookStore.getBooks();
+      const index = Number(e.detail.value);
+      if (!books[index] || index === this.data.bookIndex) {
+        return;
+      }
+      bookStore.setCurrentBookId(books[index].id);
+      this.syncBookView();
+      this.loadRecords();
+    },
+
+    onBookManageTap() {
+      wx.navigateTo({ url: '/pages/settings/settings?tab=book' });
+    },
+
     syncMonthView() {
       const year = this.data.viewYear;
       const month = this.data.viewMonth;
@@ -203,8 +245,12 @@ Component({
         if (result.error) {
           throw new Error('读取账本失败：' + (result.error.message || '未知错误'));
         }
-        const all = storage.getRecords();
-        const monthRecords = storage.getMonthRecords(year, month);
+        this.syncBookView();
+        const bookId = this.data.bookId;
+        const all = storage.getBookRecords(bookId);
+        const monthRecords = storage.getMonthRecords(year, month).filter((item) => {
+          return item && String(item.bookId) === bookId;
+        });
         const budget = budgetStore.getMonthBudget(year, month);
         this.buildView(monthRecords, all, budget);
         this.setData({ loading: false });
@@ -272,7 +318,9 @@ Component({
           categoryName: category.name,
           note: record.note || category.name,
           isIncome: record.type === 'income',
-          amountText: (record.type === 'income' ? '+' : '-') + store.formatAmount(record.amount)
+          amountText: (record.type === 'income' ? '+' : '-') + store.formatAmount(record.amount),
+          imageCount: Array.isArray(record.images) ? record.images.length : 0,
+          images: Array.isArray(record.images) ? record.images : []
         };
         if (!buckets[record.date]) {
           buckets[record.date] = [];
@@ -390,8 +438,11 @@ Component({
     },
 
     refreshFiltered() {
-      const all = storage.getRecords();
-      const monthRecords = storage.getMonthRecords(this.data.viewYear, this.data.viewMonth);
+      const bookId = this.data.bookId;
+      const all = storage.getBookRecords(bookId);
+      const monthRecords = storage.getMonthRecords(this.data.viewYear, this.data.viewMonth).filter((item) => {
+        return item && String(item.bookId) === bookId;
+      });
       const budget = budgetStore.getMonthBudget(this.data.viewYear, this.data.viewMonth);
       this.buildView(monthRecords, all, budget);
     },
@@ -426,6 +477,9 @@ Component({
                   return;
                 }
                 const removed = storage.deleteRecord(id);
+                if (removed) {
+                  imageStore.cleanImagesOfRecord(id, storage);
+                }
                 wx.showToast({ title: removed ? '已删除' : '删除失败', icon: 'none' });
                 if (removed) {
                   this.loadRecords();
@@ -435,6 +489,17 @@ Component({
           }
         }
       });
+    },
+
+    onPreviewRecordImages(e) {
+      const id = e.currentTarget.dataset.id;
+      const all = storage.getRecords();
+      for (let i = 0; i < all.length; i += 1) {
+        if (all[i] && String(all[i].id) === String(id) && Array.isArray(all[i].images) && all[i].images.length > 0) {
+          wx.previewImage({ current: all[i].images[0], urls: all[i].images });
+          return;
+        }
+      }
     },
 
     onAddTap() {

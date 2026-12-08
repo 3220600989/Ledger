@@ -700,3 +700,66 @@ page {
   line-height: 1;
   margin-top: -6rpx;
 }
+
+/* 账本切换栏 */
+.book-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+  padding: 0 8rpx;
+}
+
+.book-picker {
+  flex-direction: row;
+  align-items: center;
+  display: flex;
+}
+
+.book-icon {
+  font-size: 32rpx;
+  color: #2563EB;
+  margin-right: 12rpx;
+}
+
+.book-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1F2D3D;
+}
+
+.book-arrow {
+  font-size: 28rpx;
+  color: #9AA5B1;
+  margin-left: 12rpx;
+}
+
+.book-manage {
+  font-size: 26rpx;
+  color: #2563EB;
+  padding: 12rpx 20rpx;
+  background: #E8F0FF;
+  border-radius: 16rpx;
+}
+
+.book-manage-hover {
+  opacity: 0.75;
+}
+
+/* 记录行右侧：凭证标记与金额 */
+.record-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.record-image-badge {
+  font-size: 20rpx;
+  color: #2563EB;
+  background: #E8F0FF;
+  border-radius: 8rpx;
+  padding: 2rpx 10rpx;
+  margin-bottom: 6rpx;
+}

@@ -29,6 +29,83 @@
       </view>
     </view>
 
+    <view class="card">
+      <view class="card-title">账本管理</view>
+      <view class="card-desc">点击账本切换当前账本，首页与记一笔会跟随切换。</view>
+
+      <view class="manage-list">
+        <view class="manage-item {{currentBookId === item.id ? 'current' : ''}}" wx:for="{{books}}" wx:key="id">
+          <view class="manage-main" data-id="{{item.id}}" bindtap="onBookTap" hover-class="manage-main-hover">
+            <text class="manage-name">{{item.name}}</text>
+            <text wx:if="{{currentBookId === item.id}}" class="manage-tag">当前</text>
+          </view>
+          <view wx:if="{{editingBookId === item.id}}" class="manage-edit">
+            <input class="manage-input" value="{{bookInput}}" bindinput="onBookInput" maxlength="12" />
+            <text class="manage-action" bindtap="onSaveBookName">保存</text>
+          </view>
+          <view wx:else class="manage-actions">
+            <text class="manage-action" data-id="{{item.id}}" bindtap="onEditBook">改名</text>
+            <text wx:if="{{item.id !== 'book_default'}}" class="manage-action danger" data-id="{{item.id}}" bindtap="onDeleteBook">删除</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="add-row">
+        <input class="field-input" value="{{bookInput}}" bindinput="onBookInput" maxlength="12" placeholder="新账本名称" placeholder-class="input-placeholder" />
+        <view class="mini-button" bindtap="onAddBook" hover-class="mini-button-hover">添加</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">账户管理</view>
+      <view class="card-desc">当前账本「{{currentBookId === 'book_default' ? '默认账本' : '所选账本'}}」下的账户。</view>
+
+      <view class="manage-list">
+        <view class="manage-item" wx:for="{{accounts}}" wx:key="id">
+          <text class="manage-name">{{item.name}}</text>
+          <view wx:if="{{editingAccountId === item.id}}" class="manage-edit">
+            <input class="manage-input" value="{{accountInput}}" bindinput="onAccountInput" maxlength="12" />
+            <text class="manage-action" bindtap="onSaveAccountName">保存</text>
+          </view>
+          <view wx:else class="manage-actions">
+            <text class="manage-action" data-id="{{item.id}}" bindtap="onEditAccount">改名</text>
+            <text class="manage-action danger" data-id="{{item.id}}" bindtap="onDeleteAccount">删除</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="add-row">
+        <input class="field-input" value="{{accountInput}}" bindinput="onAccountInput" maxlength="12" placeholder="新账户名称" placeholder-class="input-placeholder" />
+        <view class="mini-button" bindtap="onAddAccount" hover-class="mini-button-hover">添加</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">云同步</view>
+      <view class="card-desc">{{syncStatus}}</view>
+      <text class="saved-text">{{lastSyncText}}</text>
+      <view class="button-row">
+        <view class="primary-button {{syncAvailable && !syncing ? '' : 'disabled-button'}}" bindtap="onSyncTap" hover-class="primary-hover">{{syncing ? '同步中…' : '立即同步'}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">数据导出</view>
+      <view class="card-desc">导出为 CSV 文件，可用 Excel 打开。包含当前账本的记录。</view>
+      <view class="button-row">
+        <view class="primary-button" bindtap="onExportAll" hover-class="primary-hover">导出全部</view>
+        <view class="secondary-button" bindtap="onExportMonth" hover-class="secondary-hover">导出 {{budgetMonth}}</view>
+      </view>
+    </view>
+
+    <view class="card link-card" bindtap="onRecurringTap" hover-class="link-card-hover">
+      <view class="link-info">
+        <text class="card-title">周期记账</text>
+        <text class="card-desc">房租、工资等固定收支，到期自动生成记录</text>
+      </view>
+      <text class="link-arrow">›</text>
+    </view>
+
     <view class="card link-card" bindtap="onCategoryManageTap" hover-class="link-card-hover">
       <view class="link-info">
         <text class="card-title">分类管理</text>

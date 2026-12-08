@@ -143,3 +143,105 @@ page {
 .link-card-hover {
   background: #FAFBFD;
 }
+
+.manage-list {
+  margin-top: 24rpx;
+}
+
+.manage-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  border-bottom: 1rpx solid #F0F2F5;
+}
+
+.manage-item.current {
+  background: #F5F8FF;
+  border-radius: 14rpx;
+  padding: 0 16rpx;
+}
+
+.manage-main {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  display: flex;
+}
+
+.manage-main-hover {
+  opacity: 0.7;
+}
+
+.manage-name {
+  font-size: 28rpx;
+  color: #1F2D3D;
+}
+
+.manage-tag {
+  font-size: 22rpx;
+  color: #2563EB;
+  background: #E8F0FF;
+  border-radius: 10rpx;
+  padding: 4rpx 12rpx;
+  margin-left: 16rpx;
+}
+
+.manage-actions {
+  flex-direction: row;
+  display: flex;
+  gap: 20rpx;
+}
+
+.manage-action {
+  font-size: 26rpx;
+  color: #2563EB;
+  padding: 8rpx 12rpx;
+}
+
+.manage-action.danger {
+  color: #E5484D;
+}
+
+.manage-edit {
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.manage-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #1F2D3D;
+  border-bottom: 1rpx solid #D5DDE8;
+  padding: 8rpx 0;
+  margin-right: 16rpx;
+}
+
+.add-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+
+.mini-button {
+  padding: 18rpx 32rpx;
+  border-radius: 16rpx;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-size: 26rpx;
+  flex-shrink: 0;
+}
+
+.mini-button-hover {
+  opacity: 0.8;
+}
+
+.disabled-button {
+  background: #B8C0CC;
+  color: #FFFFFF;
+}

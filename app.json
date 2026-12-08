@@ -4,7 +4,7 @@
     "pages/add/add",
     "pages/settings/settings",
     "pages/category/category",
-    "pages/logs/logs"
+    "pages/recurring/recurring"
   ],
   "window": {
     "navigationBarTextStyle": "black",

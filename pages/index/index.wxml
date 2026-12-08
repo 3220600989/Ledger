@@ -21,6 +21,18 @@
     </view>
 
     <block wx:else>
+      <!-- 账本切换栏 -->
+      <view class="book-bar">
+        <picker mode="selector" range="{{bookNames}}" value="{{bookIndex}}" bindchange="onBookChange">
+          <view class="book-picker">
+            <text class="book-icon">▦</text>
+            <text class="book-name">{{bookName}}</text>
+            <text class="book-arrow">⌄</text>
+          </view>
+        </picker>
+        <text class="book-manage" bindtap="onBookManageTap" hover-class="book-manage-hover">管理</text>
+      </view>
+
       <!-- 顶部统计卡片，可切换月份 -->
       <view class="stats-card">
         <view class="stats-header">
@@ -152,7 +164,10 @@
                 <text class="record-name">{{record.categoryName}}</text>
                 <text class="record-note">{{record.note}}</text>
               </view>
-              <text class="record-amount {{record.isIncome ? 'income' : 'expense'}}">{{record.amountText}}</text>
+              <view class="record-right">
+                <text wx:if="{{record.imageCount > 0}}" class="record-image-badge" data-id="{{record.id}}" catchtap="onPreviewRecordImages">{{record.imageCount}} 图</text>
+                <text class="record-amount {{record.isIncome ? 'income' : 'expense'}}">{{record.amountText}}</text>
+              </view>
             </view>
           </view>
         </view>

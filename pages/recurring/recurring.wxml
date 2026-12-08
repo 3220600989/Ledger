@@ -1,0 +1,67 @@
+<!--recurring.wxml - 周期记账规则管理-->
+<navigation-bar title="周期记账" back="{{true}}" color="black" background="#F7F8FA"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="page">
+
+    <view class="card">
+      <view class="card-title">新增规则</view>
+      <view class="card-desc">当前账本：{{bookName}}。到期后在首页自动生成一笔记录。</view>
+
+      <view class="type-switch">
+        <view class="type-option {{type === 'expense' ? 'active-expense' : ''}}" data-type="expense" bindtap="onTypeChange">支出</view>
+        <view class="type-option {{type === 'income' ? 'active-income' : ''}}" data-type="income" bindtap="onTypeChange">收入</view>
+      </view>
+
+      <view class="field-row">
+        <text class="field-label">金额</text>
+        <input class="field-input" type="digit" value="{{amountInput}}" bindinput="onAmountInput" maxlength="12" placeholder="例如 1500.00" placeholder-class="input-placeholder" />
+      </view>
+
+      <view class="field-row">
+        <text class="field-label">每月</text>
+        <picker mode="selector" range="{{days}}" value="{{day - 1}}" bindchange="onDayChange">
+          <view class="field-value">{{day}} 日</view>
+        </picker>
+      </view>
+
+      <text class="field-label section-label">分类</text>
+      <view class="category-grid">
+        <view class="category-item {{selectedCategory === item.key ? 'selected' : ''}}" wx:for="{{categories}}" wx:key="key" data-key="{{item.key}}" bindtap="onCategoryTap">
+          <view class="category-icon"><text>{{item.icon}}</text></view>
+          <text class="category-name">{{item.name}}</text>
+        </view>
+      </view>
+
+      <view class="field-row">
+        <text class="field-label">备注</text>
+        <input class="field-input" value="{{note}}" bindinput="onNoteInput" maxlength="30" placeholder="例如 房租" placeholder-class="input-placeholder" />
+      </view>
+
+      <text wx:if="{{errorText}}" class="field-error">{{errorText}}</text>
+
+      <view class="primary-button add-rule" bindtap="onAdd" hover-class="primary-hover">添加规则</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">已有规则（{{rules.length}}）</view>
+      <view wx:if="{{rules.length === 0}}" class="empty-hint">还没有周期规则</view>
+
+      <view class="rule-item" wx:for="{{rules}}" wx:key="id">
+        <view class="rule-main">
+          <view class="rule-icon {{item.isIncome ? 'is-income' : 'is-expense'}}"><text>{{item.icon}}</text></view>
+          <view class="rule-info">
+            <text class="rule-title">{{item.note}} · {{item.amountText}}</text>
+            <text class="rule-sub">{{item.dayText}} · {{item.categoryName}} · {{item.bookName}} · {{item.accountName}}</text>
+            <text class="rule-sub">最近生成：{{item.lastGeneratedMonth}}</text>
+          </view>
+        </view>
+        <view class="rule-actions">
+          <text class="rule-toggle {{item.enabled ? 'on' : ''}}" data-id="{{item.id}}" bindtap="onToggle">{{item.enabled ? '已启用' : '已停用'}}</text>
+          <text class="rule-delete" data-id="{{item.id}}" bindtap="onDelete">删除</text>
+        </view>
+      </view>
+    </view>
+
+  </view>
+</scroll-view>

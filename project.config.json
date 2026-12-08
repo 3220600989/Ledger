@@ -3,8 +3,13 @@
   "compileType": "miniprogram",
   "libVersion": "trial",
   "isGameTourist": false,
+  "cloudfunctionRoot": "cloudfunctions/",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      { "type": "folder", "value": "tests" },
+      { "type": "file", "value": "package.json" },
+      { "type": "file", "value": "P2-开发任务清单.md" }
+    ],
     "include": []
   },
   "setting": {
