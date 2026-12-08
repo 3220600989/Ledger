@@ -1,5 +1,5 @@
 <!--index.wxml - 记账首页-->
-<navigation-bar title="记账本" back="{{false}}" color="black" background="#F7F8FA"></navigation-bar>
+<navigation-bar title="记账本" back="{{false}}" color="black" background="#F6F1EA"></navigation-bar>
 
 <scroll-view class="scrollarea" scroll-y type="list">
   <view class="page">
@@ -35,17 +35,21 @@
 
       <!-- 顶部统计卡片，可切换月份 -->
       <view class="stats-card">
-        <view class="stats-header">
+        <view class="hero-greet">{{monthGreet}}</view>
+        <view class="hero-title-row">
+          <text class="hero-title">{{monthPoetic}}</text>
           <view class="month-switcher">
             <view class="month-arrow" data-delta="-1" bindtap="onMonthChange" hover-class="month-arrow-hover" aria-label="上个月">
               <text>‹</text>
             </view>
-            <text class="stats-title">{{monthLabel}}</text>
+            <text class="month-mini">{{monthLabel}}</text>
             <view class="month-arrow" data-delta="1" bindtap="onMonthChange" hover-class="month-arrow-hover" aria-label="下个月">
               <text>›</text>
             </view>
           </view>
-          <text wx:if="{{isCurrentMonth}}" class="stats-tag">本月</text>
+        </view>
+        <view class="hero-badge-row">
+          <text wx:if="{{isCurrentMonth}}" class="stats-tag">· 本月 ·</text>
           <view wx:else class="back-current" bindtap="onBackToCurrent" hover-class="back-current-hover">回到本月</view>
         </view>
 
@@ -107,7 +111,7 @@
         </view>
 
         <view class="card-divider"></view>
-        <view class="card-title">支出分类占比</view>
+        <view class="card-title">花在哪里了</view>
         <view wx:if="{{categoryStats.length > 0}}" class="category-stats">
           <view class="cat-row" wx:for="{{categoryStats}}" wx:key="key">
             <text class="cat-icon">{{item.icon}}</text>

@@ -1,9 +1,9 @@
-/* recurring.wxss - 周期记账规则管理 */
+/* recurring.wxss - 周期记账规则管理 · 03 柔和手账 */
 page {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #F7F8FA;
+  background: #F6F1EA;
 }
 
 .scrollarea {
@@ -18,22 +18,23 @@ page {
 
 .card {
   background: #FFFFFF;
-  border-radius: 28rpx;
+  border-radius: 32rpx;
   padding: 32rpx 28rpx;
   margin-bottom: 28rpx;
-  box-shadow: 0 8rpx 32rpx rgba(31, 45, 61, 0.06);
+  box-shadow: 0 10rpx 32rpx rgba(52, 54, 47, 0.06);
 }
 
 .card-title {
   font-size: 30rpx;
-  font-weight: 600;
-  color: #1F2D3D;
+  font-weight: 700;
+  color: #34362F;
+  font-family: "Songti SC", "STSong", serif;
 }
 
 .card-desc {
   display: block;
   font-size: 24rpx;
-  color: #9AA5B1;
+  color: #8E9184;
   margin-top: 12rpx;
   line-height: 1.6;
 }
@@ -41,8 +42,8 @@ page {
 .type-switch {
   display: flex;
   flex-direction: row;
-  background: #F2F5F9;
-  border-radius: 20rpx;
+  background: #F1EDE3;
+  border-radius: 99rpx;
   padding: 6rpx;
   margin-top: 28rpx;
 }
@@ -52,19 +53,19 @@ page {
   text-align: center;
   padding: 18rpx 0;
   font-size: 28rpx;
-  color: #6B7A8C;
-  border-radius: 16rpx;
+  color: #6F7268;
+  border-radius: 99rpx;
 }
 
 .active-expense {
   background: #FFFFFF;
-  color: #E5484D;
+  color: #D18A6A;
   font-weight: 600;
 }
 
 .active-income {
   background: #FFFFFF;
-  color: #16A34A;
+  color: #7C9B83;
   font-weight: 600;
 }
 
@@ -74,12 +75,12 @@ page {
   align-items: center;
   justify-content: space-between;
   min-height: 92rpx;
-  border-bottom: 1rpx solid #F0F2F5;
+  border-bottom: 1rpx solid #E3DED3;
 }
 
 .field-label {
   font-size: 28rpx;
-  color: #1F2D3D;
+  color: #34362F;
   flex-shrink: 0;
   margin-right: 24rpx;
 }
@@ -92,28 +93,28 @@ page {
 
 .field-value {
   font-size: 28rpx;
-  color: #2563EB;
-  background: #F5F8FF;
-  border-radius: 14rpx;
-  padding: 14rpx 20rpx;
+  color: #7C9B83;
+  background: rgba(124, 155, 131, 0.10);
+  border-radius: 99rpx;
+  padding: 14rpx 24rpx;
 }
 
 .field-input {
   flex: 1;
   text-align: right;
   font-size: 30rpx;
-  color: #1F2D3D;
+  color: #34362F;
 }
 
 .input-placeholder {
-  color: #B8C0CC;
+  color: #B7BAAE;
 }
 
 .field-error {
   display: block;
   margin-top: 20rpx;
   font-size: 24rpx;
-  color: #E5484D;
+  color: #D18A6A;
 }
 
 .category-grid {
@@ -128,38 +129,38 @@ page {
   flex-direction: column;
   align-items: center;
   padding: 18rpx 0;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
 }
 
 .category-item.selected {
-  background: #E8F0FF;
+  background: rgba(124, 155, 131, 0.09);
 }
 
 .category-icon {
   width: 76rpx;
   height: 76rpx;
-  border-radius: 50%;
-  background: #F2F5F9;
+  border-radius: 24rpx 24rpx 24rpx 6rpx;
+  background: #F1EDE3;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .category-item.selected .category-icon {
-  background: #DCE8FF;
+  background: rgba(124, 155, 131, 0.18);
 }
 
 .category-name {
   font-size: 22rpx;
-  color: #6B7A8C;
+  color: #6F7268;
   margin-top: 10rpx;
 }
 
 .primary-button {
   text-align: center;
   padding: 26rpx 0;
-  border-radius: 20rpx;
-  background: #2563EB;
+  border-radius: 99rpx;
+  background: #34362F;
   color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 600;
@@ -175,14 +176,14 @@ page {
 
 .empty-hint {
   font-size: 26rpx;
-  color: #9AA5B1;
+  color: #8E9184;
   padding: 40rpx 0;
   text-align: center;
 }
 
 .rule-item {
   padding: 24rpx 0;
-  border-bottom: 1rpx solid #F0F2F5;
+  border-bottom: 1rpx solid #E3DED3;
 }
 
 .rule-main {
@@ -194,21 +195,21 @@ page {
 .rule-icon {
   width: 72rpx;
   height: 72rpx;
-  border-radius: 50%;
+  border-radius: 22rpx 22rpx 22rpx 6rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #F2F5F9;
+  background: #F1EDE3;
   margin-right: 20rpx;
   flex-shrink: 0;
 }
 
 .rule-icon.is-income {
-  background: #E8F8EE;
+  background: rgba(124, 155, 131, 0.18);
 }
 
 .rule-icon.is-expense {
-  background: #FDECEC;
+  background: rgba(209, 138, 106, 0.16);
 }
 
 .rule-info {
@@ -219,12 +220,12 @@ page {
 
 .rule-title {
   font-size: 28rpx;
-  color: #1F2D3D;
+  color: #34362F;
 }
 
 .rule-sub {
   font-size: 22rpx;
-  color: #9AA5B1;
+  color: #8E9184;
   margin-top: 6rpx;
 }
 
@@ -237,19 +238,19 @@ page {
 
 .rule-toggle {
   font-size: 24rpx;
-  color: #9AA5B1;
-  background: #F2F5F9;
-  padding: 10rpx 16rpx;
-  border-radius: 12rpx;
+  color: #8E9184;
+  background: #F1EDE3;
+  padding: 10rpx 18rpx;
+  border-radius: 99rpx;
 }
 
 .rule-toggle.on {
-  color: #16A34A;
-  background: #E8F8EE;
+  color: #7C9B83;
+  background: rgba(124, 155, 131, 0.14);
 }
 
 .rule-delete {
   font-size: 24rpx;
-  color: #E5484D;
+  color: #D18A6A;
   padding: 10rpx 12rpx;
 }

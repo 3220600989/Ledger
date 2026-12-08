@@ -8,6 +8,8 @@ const accountStore = require('../../utils/account-store.js');
 
 const ledgerStore = store.createLedgerStore({ storageKey: 'ledger_records_v1' });
 const WEEK_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const MONTH_POETIC = ['一月的账', '二月的账', '三月的账', '四月的账', '五月的账', '六月的账', '七月的账', '八月的账', '九月的账', '十月的账', '十一月的账', '十二月的账'];
+const MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function pad(n) {
   return n < 10 ? '0' + n : String(n);
@@ -23,6 +25,16 @@ function monthPrefixOf(year, month) {
 
 function monthLabelOf(year, month) {
   return year + '年' + month + '月';
+}
+
+function monthGreetOf(year, month) {
+  const m = Number(month) || 1;
+  return MONTH_EN[m - 1] + ', ' + year;
+}
+
+function monthPoeticOf(year, month) {
+  const m = Number(month) || 1;
+  return MONTH_POETIC[m - 1];
 }
 
 function makeDateLabel(date, todayStr, yesterdayStr) {
@@ -131,6 +143,8 @@ Component({
     viewMonth: 0,
     monthPrefix: '',
     monthLabel: '',
+    monthGreet: '',
+    monthPoetic: '',
     isCurrentMonth: true,
     today: '',
     stats: {
@@ -227,6 +241,8 @@ Component({
       this.setData({
         monthPrefix: monthPrefixOf(year, month),
         monthLabel: monthLabelOf(year, month),
+        monthGreet: monthGreetOf(year, month),
+        monthPoetic: monthPoeticOf(year, month),
         isCurrentMonth: year === now.getFullYear() && month === now.getMonth() + 1
       });
     },
@@ -457,7 +473,7 @@ Component({
       }
       wx.showActionSheet({
         itemList: ['编辑这条', '删除这条'],
-        itemColor: '#1F2D3D',
+        itemColor: '#34362F',
         success: (res) => {
           if (res.tapIndex === 0) {
             wx.navigateTo({ url: '/pages/add/add?id=' + encodeURIComponent(id) });
@@ -468,7 +484,7 @@ Component({
               title: '删除记录',
               content: '确定删除「' + label + '」吗？删除后不可恢复。',
               confirmText: '删除',
-              confirmColor: '#E5484D',
+              confirmColor: '#D18A6A',
               success: (modalRes) => {
                 if (!modalRes.confirm) {
                   return;
@@ -496,5 +512,7 @@ Component({
 module.exports = {
   buildTrend: buildTrend,
   buildCategoryStats: buildCategoryStats,
-  shortAmount: shortAmount
+  shortAmount: shortAmount,
+  monthGreetOf: monthGreetOf,
+  monthPoeticOf: monthPoeticOf
 };

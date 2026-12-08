@@ -1,9 +1,9 @@
-/* settings.wxss - 预算与设置 */
+/* settings.wxss - 预算与设置 · 03 柔和手账 */
 page {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #F7F8FA;
+  background: #F6F1EA;
 }
 
 .scrollarea {
@@ -18,22 +18,23 @@ page {
 
 .card {
   background: #FFFFFF;
-  border-radius: 28rpx;
+  border-radius: 32rpx;
   padding: 32rpx 28rpx;
   margin-bottom: 28rpx;
-  box-shadow: 0 8rpx 32rpx rgba(31, 45, 61, 0.06);
+  box-shadow: 0 10rpx 32rpx rgba(52, 54, 47, 0.06);
 }
 
 .card-title {
   font-size: 30rpx;
-  font-weight: 600;
-  color: #1F2D3D;
+  font-weight: 700;
+  color: #34362F;
+  font-family: "Songti SC", "STSong", serif;
 }
 
 .card-desc {
   display: block;
   font-size: 24rpx;
-  color: #9AA5B1;
+  color: #8E9184;
   margin-top: 12rpx;
   line-height: 1.6;
 }
@@ -44,47 +45,47 @@ page {
   align-items: center;
   justify-content: space-between;
   min-height: 96rpx;
-  border-bottom: 1rpx solid #F0F2F5;
+  border-bottom: 1rpx solid #E3DED3;
 }
 
 .field-label {
   font-size: 28rpx;
-  color: #1F2D3D;
+  color: #34362F;
   flex-shrink: 0;
   margin-right: 24rpx;
 }
 
 .field-value {
   font-size: 28rpx;
-  color: #2563EB;
-  background: #F5F8FF;
-  border-radius: 14rpx;
-  padding: 14rpx 20rpx;
+  color: #7C9B83;
+  background: rgba(124, 155, 131, 0.10);
+  border-radius: 99rpx;
+  padding: 14rpx 24rpx;
 }
 
 .field-input {
   flex: 1;
   text-align: right;
   font-size: 30rpx;
-  color: #1F2D3D;
+  color: #34362F;
 }
 
 .input-placeholder {
-  color: #B8C0CC;
+  color: #B7BAAE;
 }
 
 .field-error {
   display: block;
   margin-top: 20rpx;
   font-size: 24rpx;
-  color: #E5484D;
+  color: #D18A6A;
 }
 
 .saved-text {
   display: block;
   margin-top: 20rpx;
   font-size: 24rpx;
-  color: #8492A6;
+  color: #8E9184;
 }
 
 .button-row {
@@ -98,8 +99,8 @@ page {
   flex: 1;
   text-align: center;
   padding: 26rpx 0;
-  border-radius: 20rpx;
-  background: #2563EB;
+  border-radius: 99rpx;
+  background: #34362F;
   color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 600;
@@ -113,9 +114,9 @@ page {
   width: 180rpx;
   text-align: center;
   padding: 26rpx 0;
-  border-radius: 20rpx;
-  background: #F2F5F9;
-  color: #6B7A8C;
+  border-radius: 99rpx;
+  background: #F1EDE3;
+  color: #6F7268;
   font-size: 28rpx;
 }
 
@@ -136,12 +137,12 @@ page {
 
 .link-arrow {
   font-size: 48rpx;
-  color: #B8C0CC;
+  color: #B7BAAE;
   margin-left: 16rpx;
 }
 
 .link-card-hover {
-  background: #FAFBFD;
+  background: #FAF7F1;
 }
 
 .manage-list {
@@ -154,12 +155,12 @@ page {
   align-items: center;
   justify-content: space-between;
   min-height: 88rpx;
-  border-bottom: 1rpx solid #F0F2F5;
+  border-bottom: 1rpx solid #E3DED3;
 }
 
 .manage-item.current {
-  background: #F5F8FF;
-  border-radius: 14rpx;
+  background: rgba(124, 155, 131, 0.09);
+  border-radius: 20rpx;
   padding: 0 16rpx;
 }
 
@@ -176,15 +177,15 @@ page {
 
 .manage-name {
   font-size: 28rpx;
-  color: #1F2D3D;
+  color: #34362F;
 }
 
 .manage-tag {
   font-size: 22rpx;
-  color: #2563EB;
-  background: #E8F0FF;
-  border-radius: 10rpx;
-  padding: 4rpx 12rpx;
+  color: #7C9B83;
+  background: rgba(124, 155, 131, 0.12);
+  border-radius: 99rpx;
+  padding: 4rpx 16rpx;
   margin-left: 16rpx;
 }
 
@@ -196,12 +197,12 @@ page {
 
 .manage-action {
   font-size: 26rpx;
-  color: #2563EB;
+  color: #7C9B83;
   padding: 8rpx 12rpx;
 }
 
 .manage-action.danger {
-  color: #E5484D;
+  color: #D18A6A;
 }
 
 .manage-edit {
@@ -214,8 +215,8 @@ page {
 .manage-input {
   flex: 1;
   font-size: 28rpx;
-  color: #1F2D3D;
-  border-bottom: 1rpx solid #D5DDE8;
+  color: #34362F;
+  border-bottom: 1rpx solid #E3DED3;
   padding: 8rpx 0;
   margin-right: 16rpx;
 }
@@ -229,9 +230,9 @@ page {
 }
 
 .mini-button {
-  padding: 18rpx 32rpx;
-  border-radius: 16rpx;
-  background: #2563EB;
+  padding: 18rpx 36rpx;
+  border-radius: 99rpx;
+  background: #7C9B83;
   color: #FFFFFF;
   font-size: 26rpx;
   flex-shrink: 0;

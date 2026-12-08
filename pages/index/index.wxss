@@ -1,9 +1,9 @@
-/* index.wxss - 记账首页 */
+/* index.wxss - 记账首页 · 03 柔和手账 Organic */
 page {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #F7F8FA;
+  background: #F6F1EA;
 }
 
 .scrollarea {
@@ -13,25 +13,49 @@ page {
 
 .page {
   min-height: 100%;
-  padding: 24rpx 28rpx 200rpx;
+  padding: 24rpx 28rpx 220rpx;
   box-sizing: border-box;
+  background:
+    radial-gradient(50% 30% at 100% 0%, rgba(124, 155, 131, 0.14), transparent 60%),
+    radial-gradient(40% 25% at 0% 62%, rgba(209, 138, 106, 0.10), transparent 60%),
+    #F6F1EA;
 }
 
-/* ===== 统计卡片 ===== */
+/* ===== 顶部统计卡片（异形大圆角） ===== */
 .stats-card {
   background: #FFFFFF;
-  border-radius: 28rpx;
-  padding: 32rpx 28rpx 36rpx;
-  box-shadow: 0 8rpx 32rpx rgba(31, 45, 61, 0.06);
+  border-radius: 52rpx 52rpx 52rpx 16rpx;
+  padding: 40rpx 40rpx 44rpx;
+  box-shadow: 0 16rpx 52rpx rgba(52, 54, 47, 0.08);
   margin-bottom: 28rpx;
 }
 
-.stats-header {
+.hero-greet {
+  font-size: 22rpx;
+  color: #7C9B83;
+  letter-spacing: 2rpx;
+  font-family: "Songti SC", "STSong", serif;
+}
+
+.hero-title-row {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 28rpx;
+  margin-top: 8rpx;
+}
+
+.hero-title {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #34362F;
+  letter-spacing: -1rpx;
+  font-family: "Songti SC", "STSong", serif;
+}
+
+.hero-badge-row {
+  min-height: 40rpx;
+  margin-top: 10rpx;
 }
 
 .month-switcher {
@@ -44,8 +68,8 @@ page {
 .month-arrow {
   width: 48rpx;
   height: 48rpx;
-  border-radius: 14rpx;
-  background: #F2F5F9;
+  border-radius: 50%;
+  background: #F1EDE3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,36 +78,37 @@ page {
 .month-arrow text {
   font-size: 36rpx;
   line-height: 1;
-  color: #6B7A8C;
+  color: #7C9B83;
   margin-top: -6rpx;
 }
 
 .month-arrow-hover {
-  background: #E4EAF2;
+  background: #E4E8DC;
 }
 
-.stats-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #1F2D3D;
-  min-width: 180rpx;
+.month-mini {
+  font-size: 22rpx;
+  color: #8E9184;
+  min-width: 108rpx;
   text-align: center;
 }
 
 .stats-tag {
-  font-size: 22rpx;
-  color: #2563EB;
-  background: #EFF6FF;
-  border-radius: 20rpx;
-  padding: 6rpx 16rpx;
+  font-size: 20rpx;
+  color: #7C9B83;
+  background: rgba(124, 155, 131, 0.12);
+  border-radius: 99rpx;
+  padding: 6rpx 18rpx;
+  letter-spacing: 1rpx;
 }
 
 .back-current {
-  font-size: 22rpx;
-  color: #2563EB;
-  background: #EFF6FF;
-  border-radius: 20rpx;
-  padding: 10rpx 20rpx;
+  display: inline-block;
+  font-size: 20rpx;
+  color: #7C9B83;
+  background: rgba(124, 155, 131, 0.12);
+  border-radius: 99rpx;
+  padding: 8rpx 22rpx;
 }
 
 .back-current-hover {
@@ -95,6 +120,7 @@ page {
   flex-direction: row;
   align-items: center;
   justify-content: space-around;
+  margin-top: 32rpx;
 }
 
 .stat-item {
@@ -105,33 +131,34 @@ page {
 }
 
 .stat-label {
-  font-size: 24rpx;
-  color: #9AA5B1;
-  margin-bottom: 12rpx;
+  font-size: 22rpx;
+  color: #8E9184;
+  margin-bottom: 10rpx;
 }
 
 .stat-value {
-  font-size: 36rpx;
+  font-size: 38rpx;
   font-weight: 700;
   letter-spacing: -1rpx;
+  font-family: "Songti SC", "STSong", serif;
 }
 
 .income {
-  color: #16A34A;
+  color: #7C9B83;
 }
 
 .expense {
-  color: #E5484D;
+  color: #D18A6A;
 }
 
 .balance {
-  color: #2563EB;
+  color: #34362F;
 }
 
 .stat-divider {
   width: 1rpx;
-  height: 56rpx;
-  background: #EDF0F3;
+  height: 52rpx;
+  background: #E3DED3;
 }
 
 .filter-banner {
@@ -139,25 +166,26 @@ page {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  margin-top: 24rpx;
+  margin-top: 28rpx;
   padding: 16rpx 20rpx;
-  border-radius: 16rpx;
-  background: #F5F8FF;
-  font-size: 24rpx;
-  color: #2563EB;
+  border-radius: 18rpx;
+  background: rgba(124, 155, 131, 0.10);
+  font-size: 22rpx;
+  color: #7C9B83;
 }
 
 .filter-clear {
-  font-size: 24rpx;
-  color: #2563EB;
+  font-size: 22rpx;
+  color: #7C9B83;
   text-decoration: underline;
 }
 
 /* ===== 月度预算 ===== */
 .budget-block {
-  margin-top: 28rpx;
-  padding-top: 24rpx;
-  border-top: 1rpx solid #EDF0F3;
+  margin-top: 30rpx;
+  background: rgba(124, 155, 131, 0.09);
+  border-radius: 28rpx;
+  padding: 24rpx 28rpx;
 }
 
 .budget-line {
@@ -169,77 +197,79 @@ page {
 }
 
 .budget-label {
-  font-size: 24rpx;
-  color: #6B7A8C;
+  font-size: 22rpx;
+  color: #6F7268;
 }
 
 .budget-remain {
-  font-size: 24rpx;
-  color: #16A34A;
-  font-weight: 600;
+  font-size: 22rpx;
+  color: #7C9B83;
+  font-weight: 700;
 }
 
 .budget-over {
-  font-size: 24rpx;
-  color: #E5484D;
-  font-weight: 600;
+  font-size: 22rpx;
+  color: #D18A6A;
+  font-weight: 700;
 }
 
 .budget-track {
   height: 14rpx;
-  border-radius: 10rpx;
-  background: #EDF0F3;
+  border-radius: 99rpx;
+  background: #FFFFFF;
   overflow: hidden;
 }
 
 .budget-fill {
   height: 100%;
-  border-radius: 10rpx;
-  background: linear-gradient(90deg, #60A5FA, #2563EB);
+  border-radius: 99rpx;
+  background: #7C9B83;
 }
 
 .budget-fill.over {
-  background: linear-gradient(90deg, #F87171, #E5484D);
+  background: #D18A6A;
 }
 
 .budget-warning {
   margin-top: 14rpx;
-  font-size: 22rpx;
-  color: #E5484D;
+  font-size: 20rpx;
+  color: #D18A6A;
 }
 
 .budget-link {
-  margin-top: 28rpx;
-  padding-top: 24rpx;
-  border-top: 1rpx solid #EDF0F3;
-  font-size: 24rpx;
-  color: #2563EB;
+  margin-top: 24rpx;
   text-align: center;
+  font-size: 22rpx;
+  color: #7C9B83;
+  background: rgba(124, 155, 131, 0.09);
+  border-radius: 99rpx;
+  padding: 16rpx 0;
 }
 
 .budget-link-hover {
   opacity: 0.7;
 }
 
-/* ===== 统计图表 ===== */
+/* ===== 统计图表（异形大圆角） ===== */
 .chart-card {
   background: #FFFFFF;
-  border-radius: 28rpx;
-  padding: 32rpx 28rpx;
+  border-radius: 40rpx 40rpx 16rpx 40rpx;
+  padding: 36rpx 32rpx;
   margin-bottom: 28rpx;
-  box-shadow: 0 8rpx 32rpx rgba(31, 45, 61, 0.06);
+  box-shadow: 0 12rpx 40rpx rgba(52, 54, 47, 0.05);
 }
 
 .card-title {
   font-size: 28rpx;
-  font-weight: 600;
-  color: #1F2D3D;
+  font-weight: 700;
+  color: #34362F;
   margin-bottom: 24rpx;
+  font-family: "Songti SC", "STSong", serif;
 }
 
 .card-divider {
   height: 1rpx;
-  background: #EDF0F3;
+  background: #E3DED3;
   margin: 28rpx 0;
 }
 
@@ -270,26 +300,34 @@ page {
 
 .trend-bar {
   width: 16rpx;
-  border-radius: 8rpx 8rpx 0 0;
+  border-radius: 99rpx 99rpx 0 0;
 }
 
 .income-bar {
-  background: #86EFAC;
+  background: #A7BEAE;
 }
 
 .expense-bar {
-  background: #FCA5A5;
+  background: #E3AE92;
 }
 
 .trend-label {
   font-size: 20rpx;
-  color: #8492A6;
+  color: #8E9184;
   margin-top: 12rpx;
 }
 
 .trend-value {
   font-size: 18rpx;
   margin-top: 2rpx;
+}
+
+.trend-value.income {
+  color: #7C9B83;
+}
+
+.trend-value.expense {
+  color: #D18A6A;
 }
 
 .chart-legend {
@@ -307,21 +345,21 @@ page {
   align-items: center;
   gap: 10rpx;
   font-size: 22rpx;
-  color: #8492A6;
+  color: #8E9184;
 }
 
 .legend-dot {
   width: 16rpx;
   height: 16rpx;
-  border-radius: 4rpx;
+  border-radius: 99rpx;
 }
 
 .income-dot {
-  background: #86EFAC;
+  background: #A7BEAE;
 }
 
 .expense-dot {
-  background: #FCA5A5;
+  background: #E3AE92;
 }
 
 .category-stats {
@@ -337,36 +375,36 @@ page {
 }
 
 .cat-icon {
-  font-size: 30rpx;
+  font-size: 28rpx;
   width: 44rpx;
   flex-shrink: 0;
 }
 
 .cat-name {
   font-size: 24rpx;
-  color: #1F2D3D;
+  color: #34362F;
   width: 100rpx;
   flex-shrink: 0;
 }
 
 .cat-track {
   flex: 1;
-  height: 16rpx;
-  background: #F2F5F9;
-  border-radius: 10rpx;
+  height: 14rpx;
+  background: #F0ECE3;
+  border-radius: 99rpx;
   overflow: hidden;
   margin-right: 16rpx;
 }
 
 .cat-fill {
   height: 100%;
-  background: linear-gradient(90deg, #93C5FD, #3B82F6);
-  border-radius: 10rpx;
+  background: #7C9B83;
+  border-radius: 99rpx;
 }
 
 .cat-amount {
   font-size: 24rpx;
-  color: #6B7A8C;
+  color: #8E9184;
   width: 64rpx;
   text-align: right;
   flex-shrink: 0;
@@ -375,17 +413,17 @@ page {
 .chart-empty {
   text-align: center;
   font-size: 24rpx;
-  color: #B8C0CC;
+  color: #B7BAAE;
   padding: 24rpx 0;
 }
 
 /* ===== 搜索与筛选 ===== */
 .filter-card {
   background: #FFFFFF;
-  border-radius: 28rpx;
-  padding: 28rpx;
+  border-radius: 32rpx;
+  padding: 32rpx;
   margin-bottom: 28rpx;
-  box-shadow: 0 8rpx 32rpx rgba(31, 45, 61, 0.06);
+  box-shadow: 0 8rpx 28rpx rgba(52, 54, 47, 0.05);
 }
 
 .filter-header {
@@ -401,36 +439,37 @@ page {
 
 .filter-title {
   font-size: 28rpx;
-  font-weight: 600;
-  color: #1F2D3D;
+  font-weight: 700;
+  color: #34362F;
+  font-family: "Songti SC", "STSong", serif;
 }
 
 .filter-toggle {
-  font-size: 24rpx;
-  color: #2563EB;
+  font-size: 22rpx;
+  color: #7C9B83;
 }
 
 .filter-panel {
   margin-top: 24rpx;
   padding-top: 24rpx;
-  border-top: 1rpx solid #EDF0F3;
+  border-top: 1rpx solid #E3DED3;
 }
 
 .filter-input {
-  background: #F7F8FA;
-  border-radius: 16rpx;
+  background: #F6F1EA;
+  border-radius: 20rpx;
   padding: 20rpx 24rpx;
   font-size: 26rpx;
-  color: #1F2D3D;
+  color: #34362F;
 }
 
 .filter-placeholder {
-  color: #B8C0CC;
+  color: #B7BAAE;
 }
 
 .filter-subtitle {
-  font-size: 24rpx;
-  color: #9AA5B1;
+  font-size: 22rpx;
+  color: #8E9184;
   margin: 24rpx 0 14rpx;
 }
 
@@ -442,16 +481,16 @@ page {
 }
 
 .chip {
-  padding: 12rpx 22rpx;
-  border-radius: 24rpx;
-  background: #F2F5F9;
-  font-size: 24rpx;
-  color: #6B7A8C;
+  padding: 12rpx 24rpx;
+  border-radius: 99rpx;
+  background: #F1EDE3;
+  font-size: 22rpx;
+  color: #6F7268;
 }
 
 .chip.active {
-  background: #EFF6FF;
-  color: #2563EB;
+  background: #7C9B83;
+  color: #FFFFFF;
   font-weight: 600;
 }
 
@@ -467,28 +506,28 @@ page {
 }
 
 .range-value {
-  background: #F7F8FA;
-  border-radius: 14rpx;
+  background: #F6F1EA;
+  border-radius: 18rpx;
   padding: 16rpx 20rpx;
   font-size: 24rpx;
-  color: #1F2D3D;
+  color: #34362F;
   min-width: 210rpx;
   text-align: center;
 }
 
 .range-sep {
   font-size: 24rpx;
-  color: #9AA5B1;
+  color: #8E9184;
 }
 
 .filter-reset {
   margin-top: 28rpx;
   text-align: center;
   font-size: 24rpx;
-  color: #E5484D;
+  color: #D18A6A;
   padding: 16rpx 0;
-  background: #FEF2F2;
-  border-radius: 16rpx;
+  background: rgba(209, 138, 106, 0.10);
+  border-radius: 20rpx;
 }
 
 .filter-reset-hover {
@@ -501,43 +540,43 @@ page {
 }
 
 .date-header {
-  padding: 0 8rpx 16rpx;
+  padding: 0 10rpx 12rpx;
 }
 
 .date-label {
-  font-size: 26rpx;
-  font-weight: 600;
-  color: #8492A6;
+  font-size: 24rpx;
+  color: #8E9184;
+  letter-spacing: 1rpx;
 }
 
 .record-list {
   background: #FFFFFF;
-  border-radius: 24rpx;
+  border-radius: 28rpx;
   overflow: hidden;
-  box-shadow: 0 6rpx 24rpx rgba(31, 45, 61, 0.05);
+  box-shadow: 0 8rpx 28rpx rgba(52, 54, 47, 0.05);
 }
 
 .record-item {
   display: flex;
   flex-direction: row;
   align-items: center;
-  padding: 24rpx 28rpx;
+  padding: 22rpx 26rpx;
   min-height: 120rpx;
   box-sizing: border-box;
 }
 
 .record-item + .record-item {
-  border-top: 1rpx solid #F0F2F5;
+  border-top: 1rpx solid #F0ECE3;
 }
 
 .record-item-hover {
-  background: #F5F8FC;
+  background: #FAF7F1;
 }
 
 .record-icon {
   width: 76rpx;
   height: 76rpx;
-  border-radius: 22rpx;
+  border-radius: 24rpx 24rpx 24rpx 6rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -546,16 +585,17 @@ page {
 }
 
 .record-icon.is-expense {
-  background: #F3F5F8;
+  background: #D18A6A;
 }
 
 .record-icon.is-income {
-  background: #EAF7EF;
+  background: #7C9B83;
 }
 
 .icon-text {
-  font-size: 40rpx;
+  font-size: 36rpx;
   line-height: 1;
+  color: #FFFFFF;
 }
 
 .record-info {
@@ -567,32 +607,48 @@ page {
 
 .record-name {
   font-size: 30rpx;
-  font-weight: 500;
-  color: #1F2D3D;
+  font-weight: 600;
+  color: #34362F;
   margin-bottom: 8rpx;
 }
 
 .record-note {
-  font-size: 24rpx;
-  color: #9AA5B1;
+  font-size: 22rpx;
+  color: #8E9184;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   max-width: 360rpx;
 }
 
+.record-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
 .record-amount {
   font-size: 32rpx;
   font-weight: 700;
-  flex-shrink: 0;
   margin-left: 16rpx;
+  font-family: "Songti SC", "STSong", serif;
+}
+
+.record-amount.income {
+  color: #7C9B83;
+}
+
+.record-amount.expense {
+  color: #34362F;
 }
 
 .list-end {
   text-align: center;
-  font-size: 22rpx;
-  color: #B8C0CC;
+  font-size: 20rpx;
+  color: #B7BAAE;
   padding: 8rpx 0 24rpx;
+  letter-spacing: 1rpx;
 }
 
 /* ===== 空状态 / 加载态 / 错误态 ===== */
@@ -606,33 +662,35 @@ page {
 .empty-icon {
   font-size: 96rpx;
   margin-bottom: 24rpx;
+  opacity: 0.6;
 }
 
 .empty-text {
   font-size: 30rpx;
-  color: #6B7A8C;
+  color: #6F7268;
   margin-bottom: 12rpx;
+  font-family: "Songti SC", "STSong", serif;
 }
 
 .empty-hint {
   font-size: 24rpx;
-  color: #B8C0CC;
+  color: #B7BAAE;
 }
 
 .state-card {
   background: #FFFFFF;
-  border-radius: 28rpx;
+  border-radius: 40rpx;
   padding: 48rpx 32rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: 0 8rpx 32rpx rgba(31, 45, 61, 0.06);
+  box-shadow: 0 12rpx 40rpx rgba(52, 54, 47, 0.06);
 }
 
 .skeleton {
   width: 100%;
-  border-radius: 16rpx;
-  background: #F0F2F5;
+  border-radius: 20rpx;
+  background: #F0ECE3;
   margin-bottom: 24rpx;
 }
 
@@ -655,15 +713,15 @@ page {
 
 .state-text {
   font-size: 26rpx;
-  color: #6B7A8C;
+  color: #6F7268;
   text-align: center;
 }
 
 .retry-button {
   margin-top: 28rpx;
   padding: 18rpx 48rpx;
-  border-radius: 20rpx;
-  background: #2563EB;
+  border-radius: 99rpx;
+  background: #7C9B83;
   color: #FFFFFF;
   font-size: 26rpx;
 }
@@ -672,7 +730,7 @@ page {
   opacity: 0.8;
 }
 
-/* ===== 底部大 + 按钮 ===== */
+/* ===== 底部大 + 按钮（异形） ===== */
 .add-button {
   position: fixed;
   left: 50%;
@@ -680,9 +738,9 @@ page {
   transform: translateX(-50%);
   width: 128rpx;
   height: 128rpx;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #3B82F6, #2563EB);
-  box-shadow: 0 12rpx 32rpx rgba(37, 99, 235, 0.36);
+  border-radius: 44rpx 44rpx 44rpx 12rpx;
+  background: #34362F;
+  box-shadow: 0 20rpx 48rpx rgba(52, 54, 47, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -701,56 +759,51 @@ page {
   margin-top: -6rpx;
 }
 
-/* 账本切换栏 */
+/* ===== 账本切换栏（胶囊） ===== */
 .book-bar {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24rpx;
-  padding: 0 8rpx;
+  padding: 0 6rpx;
 }
 
 .book-picker {
   flex-direction: row;
   align-items: center;
   display: flex;
+  background: #FFFFFF;
+  border-radius: 99rpx;
+  padding: 12rpx 26rpx;
+  box-shadow: 0 6rpx 24rpx rgba(52, 54, 47, 0.06);
 }
 
 .book-icon {
-  font-size: 32rpx;
-  color: #2563EB;
-  margin-right: 12rpx;
+  font-size: 28rpx;
+  color: #7C9B83;
+  margin-right: 10rpx;
 }
 
 .book-name {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #1F2D3D;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #34362F;
 }
 
 .book-arrow {
-  font-size: 28rpx;
-  color: #9AA5B1;
+  font-size: 26rpx;
+  color: #8E9184;
   margin-left: 12rpx;
 }
 
 .book-manage {
-  font-size: 26rpx;
-  color: #2563EB;
-  padding: 12rpx 20rpx;
-  background: #E8F0FF;
-  border-radius: 16rpx;
+  font-size: 22rpx;
+  color: #8E9184;
+  padding: 12rpx 22rpx;
+  border-radius: 99rpx;
 }
 
 .book-manage-hover {
-  opacity: 0.75;
-}
-
-/* 记录行右侧：金额 */
-.record-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  flex-shrink: 0;
+  color: #7C9B83;
 }

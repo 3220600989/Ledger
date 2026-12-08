@@ -1,9 +1,9 @@
-/* category.wxss - 分类管理 */
+/* category.wxss - 分类管理 · 03 柔和手账 */
 page {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #F7F8FA;
+  background: #F6F1EA;
 }
 
 .scrollarea {
@@ -20,45 +20,46 @@ page {
   display: flex;
   flex-direction: row;
   background: #FFFFFF;
-  border-radius: 24rpx;
+  border-radius: 99rpx;
   padding: 8rpx;
   margin-bottom: 28rpx;
-  box-shadow: 0 6rpx 24rpx rgba(31, 45, 61, 0.05);
+  box-shadow: 0 8rpx 28rpx rgba(52, 54, 47, 0.06);
 }
 
 .type-option {
   flex: 1;
   text-align: center;
   padding: 22rpx 0;
-  border-radius: 18rpx;
+  border-radius: 99rpx;
   font-size: 28rpx;
   font-weight: 600;
-  color: #8492A6;
+  color: #8E9184;
 }
 
 .type-option.active-expense {
-  background: #E5484D;
+  background: #D18A6A;
   color: #FFFFFF;
 }
 
 .type-option.active-income {
-  background: #16A34A;
+  background: #7C9B83;
   color: #FFFFFF;
 }
 
 .card {
   background: #FFFFFF;
-  border-radius: 28rpx;
+  border-radius: 32rpx;
   padding: 32rpx 28rpx;
   margin-bottom: 28rpx;
-  box-shadow: 0 8rpx 32rpx rgba(31, 45, 61, 0.06);
+  box-shadow: 0 10rpx 32rpx rgba(52, 54, 47, 0.06);
 }
 
 .card-title {
   font-size: 30rpx;
-  font-weight: 600;
-  color: #1F2D3D;
+  font-weight: 700;
+  color: #34362F;
   margin-bottom: 24rpx;
+  font-family: "Songti SC", "STSong", serif;
 }
 
 .category-row {
@@ -66,14 +67,14 @@ page {
   flex-direction: row;
   align-items: center;
   padding: 18rpx 0;
-  border-bottom: 1rpx solid #F0F2F5;
+  border-bottom: 1rpx solid #E3DED3;
 }
 
 .cat-icon {
   width: 72rpx;
   height: 72rpx;
-  border-radius: 20rpx;
-  background: #F3F5F8;
+  border-radius: 22rpx 22rpx 22rpx 6rpx;
+  background: #F1EDE3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,15 +89,15 @@ page {
 .cat-name {
   flex: 1;
   font-size: 28rpx;
-  color: #1F2D3D;
+  color: #34362F;
 }
 
 .delete-button {
   width: 56rpx;
   height: 56rpx;
   border-radius: 50%;
-  background: #FEF2F2;
-  color: #E5484D;
+  background: rgba(209, 138, 106, 0.12);
+  color: #D18A6A;
   font-size: 40rpx;
   line-height: 48rpx;
   text-align: center;
@@ -117,8 +118,8 @@ page {
 .icon-option {
   width: 88rpx;
   height: 88rpx;
-  border-radius: 20rpx;
-  background: #F7F8FA;
+  border-radius: 22rpx;
+  background: #F1EDE3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -131,27 +132,27 @@ page {
 }
 
 .icon-option.selected {
-  background: #EFF6FF;
-  border-color: #2563EB;
+  background: rgba(124, 155, 131, 0.14);
+  border-color: #7C9B83;
 }
 
 .name-input {
-  background: #F7F8FA;
-  border-radius: 16rpx;
+  background: #F1EDE3;
+  border-radius: 20rpx;
   padding: 22rpx 24rpx;
   font-size: 28rpx;
-  color: #1F2D3D;
+  color: #34362F;
 }
 
 .name-placeholder {
-  color: #B8C0CC;
+  color: #B7BAAE;
 }
 
 .add-category-button {
   margin-top: 28rpx;
-  background: #2563EB;
+  background: #7C9B83;
   color: #FFFFFF;
-  border-radius: 20rpx;
+  border-radius: 99rpx;
   padding: 28rpx 0;
   text-align: center;
   font-size: 28rpx;
@@ -165,6 +166,6 @@ page {
 .reset-button {
   text-align: center;
   font-size: 26rpx;
-  color: #E5484D;
+  color: #D18A6A;
   padding: 26rpx 0;
 }

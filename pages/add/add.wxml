@@ -1,5 +1,5 @@
 <!--add.wxml - 添加/编辑记录页-->
-<navigation-bar title="{{pageTitle}}" back="{{true}}" color="black" background="#F7F8FA"></navigation-bar>
+<navigation-bar title="{{pageTitle}}" back="{{true}}" color="black" background="#F6F1EA"></navigation-bar>
 
 <scroll-view class="scrollarea" scroll-y type="list">
   <view class="page">

@@ -3,7 +3,7 @@ page {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #F7F8FA;
+  background: #F6F1EA;
 }
 
 .scrollarea {
@@ -39,12 +39,12 @@ page {
 }
 
 .type-option.active-expense {
-  background: #E5484D;
+  background: #D18A6A;
   color: #FFFFFF;
 }
 
 .type-option.active-income {
-  background: #16A34A;
+  background: #7C9B83;
   color: #FFFFFF;
 }
 
@@ -125,8 +125,8 @@ page {
 }
 
 .category-item.selected .category-icon {
-  border-color: #2563EB;
-  background: #EFF6FF;
+  border-color: #7C9B83;
+  background: #F1EDE3;
 }
 
 .category-name {
@@ -135,7 +135,7 @@ page {
 }
 
 .category-item.selected .category-name {
-  color: #2563EB;
+  color: #7C9B83;
   font-weight: 600;
 }
 
@@ -184,14 +184,14 @@ page {
 /* 保存按钮 */
 .save-button {
   margin-top: 16rpx;
-  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  background: #34362F;
   color: #FFFFFF;
-  border-radius: 24rpx;
+  border-radius: 32rpx 32rpx 32rpx 10rpx;
   padding: 32rpx 0;
   text-align: center;
   font-size: 32rpx;
   font-weight: 600;
-  box-shadow: 0 12rpx 32rpx rgba(37, 99, 235, 0.3);
+  box-shadow: 0 14rpx 36rpx rgba(52, 54, 47, 0.26);
 }
 
 .save-button.disabled {
@@ -207,7 +207,7 @@ page {
   display: block;
   margin-top: 16rpx;
   font-size: 24rpx;
-  color: #E5484D;
+  color: #D18A6A;
 }
 
 .category-error {
