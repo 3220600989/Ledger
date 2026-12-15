@@ -109,6 +109,14 @@
       <text class="saved-text {{storageWarn ? 'storage-warn' : ''}}">本地空间：{{storageText}}</text>
     </view>
 
+    <view class="card reset-card">
+      <view class="card-title">重置数据</view>
+      <view class="card-desc">清空本机全部账目、账本、账户、分类、预算与周期规则，恢复为全新空账本。清空前会自动导出一份备份留底，操作不可撤销。</view>
+      <view class="button-row">
+        <view class="danger-button" bindtap="onResetData" hover-class="danger-hover">重置全部数据</view>
+      </view>
+    </view>
+
     <view class="card link-card" bindtap="onRecurringTap" hover-class="link-card-hover">
       <view class="link-info">
         <text class="card-title">周期记账</text>

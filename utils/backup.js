@@ -4,6 +4,8 @@
 // 记录改为按月分片后，本模块同时备份索引、迁移标记与所有分片键。
 
 const storage = require('./storage.js');
+const bookStore = require('./book-store.js');
+const accountStore = require('./account-store.js');
 
 const STORAGE_KEYS = [
   'ledger_records_v1',
@@ -286,6 +288,69 @@ function importBackup(mode, callback) {
   });
 }
 
+/**
+ * 收集本机所有以 ledger_ 开头的数据键，包括分片、索引、标记及历史遗留键。
+ * 优先用 getStorageInfoSync 枚举真实存在的键，兜底加上白名单与分片键。
+ */
+function collectAllLedgerKeys() {
+  const found = {};
+  try {
+    if (typeof wx.getStorageInfoSync === 'function') {
+      (wx.getStorageInfoSync().keys || []).forEach(function (key) {
+        if (typeof key === 'string' && key.indexOf('ledger_') === 0) {
+          found[key] = true;
+        }
+      });
+    }
+  } catch (error) {
+    // 枚举失败时仍用白名单兜底
+  }
+  STORAGE_KEYS.forEach(function (key) {
+    found[key] = true;
+  });
+  found[INDEX_KEY] = true;
+  found[SHARDED_FLAG] = true;
+  storage.getShardKeys().forEach(function (key) {
+    found[key] = true;
+  });
+  return Object.keys(found);
+}
+
+/**
+ * 重置全部数据：清空前静默导出一份 JSON 留底（失败则中止重置，避免误删无法找回），
+ * 随后删除所有 ledger_ 键，并重建默认账本与默认账户，使应用回到全新可用状态。
+ * @param {Object} options { backup: Boolean } 是否先静默备份，默认 true
+ * @returns {Object} { ok, removedKeys, backupPath, error }
+ */
+function resetAllData(options) {
+  const opts = options || {};
+  let backupPath = '';
+  if (opts.backup !== false) {
+    const backed = silentBackup();
+    if (!backed.success) {
+      return { ok: false, removedKeys: 0, backupPath: '', error: backed.error || '备份失败，已取消重置' };
+    }
+    backupPath = backed.path;
+  }
+
+  const keys = collectAllLedgerKeys();
+  let removed = 0;
+  keys.forEach(function (key) {
+    try {
+      wx.removeStorageSync(key);
+      removed += 1;
+    } catch (error) {
+      // 单个键删除失败不影响其余键，继续清理
+    }
+  });
+
+  // 重建默认账本与默认账户，保证清空后立即可用
+  bookStore.getBooks();
+  accountStore.getDefaultAccountId(bookStore.DEFAULT_BOOK_ID);
+
+  return { ok: true, removedKeys: removed, backupPath: backupPath, error: '' };
+}
+
 module.exports = {
   STORAGE_KEYS: STORAGE_KEYS,
   FORMAT: FORMAT,
@@ -299,5 +364,7 @@ module.exports = {
   silentBackup: silentBackup,
   importBackup: importBackup,
   isShardKey: isShardKey,
-  isBackupKey: isBackupKey
+  isBackupKey: isBackupKey,
+  collectAllLedgerKeys: collectAllLedgerKeys,
+  resetAllData: resetAllData
 };

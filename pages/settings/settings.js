@@ -154,6 +154,32 @@ Component({
       this.doImportBackup('merge');
     },
 
+    onResetData() {
+      const self = this;
+      wx.showModal({
+        title: '重置全部数据',
+        content: '将清空本机所有账目、账本、账户、分类、预算和周期规则，恢复为全新空账本。此操作不可撤销，清空前会自动导出一份备份留底。确定要重置吗？',
+        confirmText: '确认重置',
+        confirmColor: '#E5484D',
+        success: (res) => {
+          if (!res.confirm) {
+            return;
+          }
+          const result = backupUtil.resetAllData();
+          if (!result.ok) {
+            wx.showToast({ title: result.error || '重置失败', icon: 'none' });
+            return;
+          }
+          self.refreshBudget();
+          self.refreshBooks();
+          self.setData({
+            categoriesCount: categoryStore.getCategories('expense').length + categoryStore.getCategories('income').length
+          });
+          wx.showToast({ title: result.backupPath ? '已重置并留存备份' : '已重置', icon: 'success' });
+        }
+      });
+    },
+
     doImportBackup(mode) {
       const self = this;
       wx.showModal({

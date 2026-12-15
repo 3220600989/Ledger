@@ -1,4 +1,4 @@
-// 记账数据层：在 storage.js 的底层存取能力之上，补充分类常量、格式化与示例数据
+// 记账数据层：在 storage.js 的底层存取能力之上，补充分类常量与格式化
 // 记录结构：{ id, amount(分), type: 'expense'|'income', category(key), note, date: 'YYYY-MM-DD', createdAt, updatedAt }
 
 const storage = require('./storage.js');
@@ -37,34 +37,13 @@ function formatAmount(cents) {
   return (value / 100).toFixed(2);
 }
 
-// 生成示例数据：本月若干条，便于首次打开时有内容可看
-function createSeedRecords() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
-  const day = Math.min(now.getDate(), 28);
-  const pad = (n) => (n < 10 ? '0' + n : String(n));
-  const dateA = year + '-' + pad(month) + '-' + pad(day);
-  const prevDay = day > 1 ? day - 1 : 1;
-  const dateB = year + '-' + pad(month) + '-' + pad(prevDay);
-  const base = Date.now();
-
-  return [
-    { id: 'seed-1', amount: 350000, type: 'income', category: 'salary', note: '本月工资', date: dateA, createdAt: base, updatedAt: base },
-    { id: 'seed-2', amount: 3550, type: 'expense', category: 'food', note: '午饭 · 牛肉面', date: dateA, createdAt: base - 1000, updatedAt: base - 1000 },
-    { id: 'seed-3', amount: 1200, type: 'expense', category: 'transport', note: '地铁通勤', date: dateA, createdAt: base - 2000, updatedAt: base - 2000 },
-    { id: 'seed-4', amount: 26800, type: 'expense', category: 'shopping', note: '日用采购', date: dateB, createdAt: base - 3000, updatedAt: base - 3000 },
-    { id: 'seed-5', amount: 1800, type: 'expense', category: 'food', note: '早餐', date: dateB, createdAt: base - 4000, updatedAt: base - 4000 }
-  ];
-}
-
 function createLedgerStore(options) {
   function readRaw() {
     const stored = storage.getRecords();
+    // 无数据时返回空账本，不再写入示例记录：
+    // 每位用户都应从干净的空账本开始，避免把写死的假数据误当成自己的账目。
     if (!Array.isArray(stored) || stored.length === 0) {
-      const seeded = createSeedRecords();
-      seeded.forEach((record) => storage.saveRecord(record));
-      return storage.getRecords();
+      return [];
     }
     return stored.filter(isValidRecord).map(normalizeRecord);
   }
