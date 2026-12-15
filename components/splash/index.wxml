@@ -1,5 +1,5 @@
 <!-- splash - 启动动画遮罩，播完自动消失 -->
-<view wx:if="{{visible}}" class="splash-mask {{leaving ? 'splash-leaving' : ''}}" bindtap="onTap">
+<view wx:if="{{visible}}" class="splash-mask {{leaving ? 'splash-leaving' : ''}}" data-splash-root="1" bindtap="onTap" bindanimationend="onAnimationEnd">
   <view class="splash-content">
     <view class="splash-emblem">
       <view class="splash-crescent"></view>

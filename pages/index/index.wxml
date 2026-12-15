@@ -1,7 +1,7 @@
 <!--index.wxml - 记账首页-->
 <navigation-bar title="月光账簿" back="{{false}}" color="black" background="#F6F1EA"></navigation-bar>
 
-<splash bind:done="onSplashDone"></splash>
+<splash wx:if="{{splashReady}}" bind:done="onSplashDone"></splash>
 
 <scroll-view class="scrollarea" scroll-y type="list">
   <view class="page">

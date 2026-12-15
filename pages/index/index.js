@@ -190,7 +190,9 @@ Component({
     bookId: '',
     bookName: '',
     bookNames: [],
-    bookIndex: 0
+    bookIndex: 0,
+    // 启动动画在账目数据就绪、首屏可渲染后才挂载，避免加载慢时动画被后台消耗
+    splashReady: false
   },
 
   lifetimes: {
@@ -281,10 +283,11 @@ Component({
         });
         const budget = budgetStore.getMonthBudget(year, month, bookId);
         this.buildView(monthRecords, all, budget);
-        this.setData({ loading: false });
+        this.setData({ loading: false, splashReady: true });
       }).catch((error) => {
         this.setData({
           loading: false,
+          splashReady: true,
           loadError: error && error.message ? error.message : '读取账本失败'
         });
       });

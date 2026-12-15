@@ -1,4 +1,4 @@
-/* splash - 启动动画：淡入 0.5s + 停留 1.7s + 淡出 0.8s = 3s */
+/* splash - 启动动画：淡入 0.6s + 停留 3.0s + 淡出 0.9s = 4.5s */
 .splash-mask {
   position: fixed;
   left: 0;
@@ -10,7 +10,7 @@
   align-items: center;
   justify-content: center;
   background: #F6F1EA;
-  animation: splash-cycle 3000ms ease-in-out forwards;
+  animation: splash-cycle 4500ms ease-in-out forwards;
 }
 
 .splash-content {
@@ -18,7 +18,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  animation: splash-rise 3000ms ease-in-out forwards;
+  animation: splash-rise 4500ms ease-in-out forwards;
 }
 
 /* 月牙徽标：绿圆 + 错位遮挡的米白圆形成弯月 */
@@ -74,17 +74,18 @@
   animation: none;
 }
 
+/* 断点：淡入 600ms/4500ms≈13.33%；淡出起点 (600+3000)ms/4500ms=80% */
 @keyframes splash-cycle {
   0% { opacity: 0; }
-  16.67% { opacity: 1; }
-  73.33% { opacity: 1; }
+  13.33% { opacity: 1; }
+  80% { opacity: 1; }
   100% { opacity: 0; }
 }
 
 @keyframes splash-rise {
   0% { opacity: 0; transform: translateY(24rpx) scale(0.96); }
-  16.67% { opacity: 1; transform: translateY(0) scale(1); }
-  73.33% { opacity: 1; transform: translateY(0) scale(1); }
+  13.33% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
   100% { opacity: 0; transform: translateY(-16rpx) scale(1.02); }
 }
 
