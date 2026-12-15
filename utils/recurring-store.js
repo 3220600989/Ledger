@@ -7,6 +7,8 @@ const bookStore = require('./book-store.js');
 const accountStore = require('./account-store.js');
 
 const STORAGE_KEY = 'ledger_recurring_v1';
+// 补记上限：一次最多补最近 24 个月，避免规则搁置多年后一次性生成过多记录
+const MAX_CATCHUP_MONTHS = 24;
 
 function pad(n) {
   return n < 10 ? '0' + n : String(n);
@@ -14,6 +16,35 @@ function pad(n) {
 
 function monthKeyOf(date) {
   return date.getFullYear() + '-' + pad(date.getMonth() + 1);
+}
+
+// 把 'YYYY-MM' 解析成 {year, month}，非法返回 null
+function parseMonthKey(key) {
+  const text = typeof key === 'string' ? key : '';
+  const parts = text.split('-');
+  if (parts.length !== 2) {
+    return null;
+  }
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  if (!Number.isFinite(year) || !Number.isFinite(month) || month < 1 || month > 12) {
+    return null;
+  }
+  return { year: year, month: month };
+}
+
+// 月份加减：返回 {year, month}，delta 可为负
+function shiftMonth(year, month, delta) {
+  const total = year * 12 + (month - 1) + delta;
+  return {
+    year: Math.floor(total / 12),
+    month: (total % 12 + 12) % 12 + 1
+  };
+}
+
+// 月份差（目标月 - 基准月），单位月
+function diffMonths(baseYear, baseMonth, targetYear, targetMonth) {
+  return (targetYear * 12 + targetMonth - 1) - (baseYear * 12 + baseMonth - 1);
 }
 
 function normalizeRule(item) {
@@ -95,7 +126,9 @@ function addRule(payload) {
     lastGeneratedMonth: '',
     bookId: bookId,
     accountId: accountId,
-    createdAt: Date.now()
+    createdAt: Number.isFinite(Number(source.createdAt)) && Number(source.createdAt) > 0
+      ? Number(source.createdAt)
+      : Date.now()
   };
   const rules = readAll();
   rules.push(created);
@@ -134,39 +167,86 @@ function removeRule(id) {
 }
 
 /**
- * 检查到期规则并生成记录。同一规则同一月只生成一次。
+ * 检查到期规则并生成记录。
+ * 从上次生成月的下一月（无记录时从规则创建月）逐月补到当前月，
+ * 漏掉的整月会补记；每月到期日未到则当月跳过。同一规则同一月只生成一次。
  * @param {Date} now 当前时间，便于测试
  * @returns {Number} 本次生成的记录数
  */
 function generateDue(now) {
   const current = now instanceof Date ? now : new Date();
-  const key = monthKeyOf(current);
+  const currentMonth = parseMonthKey(monthKeyOf(current));
   const today = current.getDate();
   const rules = readAll();
   let generated = 0;
 
-  rules.forEach((rule) => {
-    if (!rule.enabled || rule.lastGeneratedMonth === key || rule.day > today) {
-      return;
-    }
-    const record = storage.saveRecord({
-      amount: rule.amount,
-      type: rule.type,
-      category: rule.category,
-      note: rule.note || '周期记账',
-      date: current.getFullYear() + '-' + pad(current.getMonth() + 1) + '-' + pad(rule.day),
-      bookId: rule.bookId,
-      accountId: rule.accountId,
-      source: 'recurring',
-      ruleId: rule.id
-    });
-    if (record) {
-      rule.lastGeneratedMonth = key;
-      generated += 1;
+  // 记录级去重：已存在的「规则 + 月份」不再生成，防止异常情况下重复补记
+  const existing = new Set();
+  storage.getRecords().forEach((record) => {
+    if (record && record.source === 'recurring' && record.ruleId && typeof record.date === 'string' && record.date.length >= 7) {
+      existing.add(String(record.ruleId) + '|' + record.date.slice(0, 7));
     }
   });
 
-  if (generated > 0) {
+  // 补记下限：最多补最近 MAX_CATCHUP_MONTHS 个月（含当前月）
+  const lowerBound = shiftMonth(currentMonth.year, currentMonth.month, -(MAX_CATCHUP_MONTHS - 1));
+  const ruleChanges = [];
+
+  rules.forEach((rule) => {
+    if (!rule.enabled) {
+      return;
+    }
+
+    // 起点：上次生成月的下一月；从未生成则从规则创建月算起
+    const last = parseMonthKey(rule.lastGeneratedMonth);
+    let cursor;
+    if (last) {
+      cursor = shiftMonth(last.year, last.month, 1);
+    } else {
+      const created = new Date(rule.createdAt);
+      cursor = { year: created.getFullYear(), month: created.getMonth() + 1 };
+    }
+    // 起点过早时收紧到下限，避免搁置多年一次性生成过多
+    if (diffMonths(lowerBound.year, lowerBound.month, cursor.year, cursor.month) < 0) {
+      cursor = lowerBound;
+    }
+
+    let latestKey = '';
+    // 逐月推进到当前月，漏掉的整月在这里补上
+    while (diffMonths(cursor.year, cursor.month, currentMonth.year, currentMonth.month) >= 0) {
+      const isCurrent = cursor.year === currentMonth.year && cursor.month === currentMonth.month;
+      if (!isCurrent || rule.day <= today) {
+        const key = cursor.year + '-' + pad(cursor.month);
+        const dedupeKey = String(rule.id) + '|' + key;
+        if (!existing.has(dedupeKey)) {
+          const record = storage.saveRecord({
+            amount: rule.amount,
+            type: rule.type,
+            category: rule.category,
+            note: rule.note || '周期记账',
+            date: key + '-' + pad(rule.day),
+            bookId: rule.bookId,
+            accountId: rule.accountId,
+            source: 'recurring',
+            ruleId: rule.id
+          });
+          if (record) {
+            generated += 1;
+            existing.add(dedupeKey);
+          }
+        }
+        latestKey = key;
+      }
+      cursor = shiftMonth(cursor.year, cursor.month, 1);
+    }
+
+    if (latestKey !== '' && latestKey !== rule.lastGeneratedMonth) {
+      rule.lastGeneratedMonth = latestKey;
+      ruleChanges.push(rule);
+    }
+  });
+
+  if (ruleChanges.length > 0) {
     writeAll(rules);
   }
   return generated;
@@ -187,6 +267,10 @@ function removeRulesOfBook(bookId) {
 }
 
 module.exports = {
+  MAX_CATCHUP_MONTHS: MAX_CATCHUP_MONTHS,
+  parseMonthKey: parseMonthKey,
+  shiftMonth: shiftMonth,
+  diffMonths: diffMonths,
   getRules: getRules,
   getRule: getRule,
   addRule: addRule,
