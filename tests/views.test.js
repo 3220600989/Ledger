@@ -46,9 +46,12 @@ function run() {
   assert.strictEqual(stats[0].barWidth, stats[0].pct, '条形宽度等于占比');
   assert.strictEqual(stats[0].amountText, '268.00', '金额格式化为元');
 
-  assert.strictEqual(views.shortAmount(350000), '35千', '35 万分级显示为千');
-  assert.strictEqual(views.shortAmount(1000000), '1.0万', '万单位');
-  assert.strictEqual(views.shortAmount(100000), '10千', '千单位');
+  assert.strictEqual(trend[5].incomeShort, '3.5k', '趋势中 12 月收入显示为 3.5k');
+  assert.strictEqual(views.shortAmount(350000), '3.5k', '3500 元显示为 3.5k');
+  assert.strictEqual(views.shortAmount(1000000), '1w', '万元显示为 w');
+  assert.strictEqual(views.shortAmount(1500000), '1.5w', '过万保留一位小数');
+  assert.strictEqual(views.shortAmount(100000), '1k', '千元显示为 k，去掉多余的 .0');
+  assert.strictEqual(views.shortAmount(12345), '123', '千元以下显示为元');
 
   // 编辑保存构造的记录需带上来源元数据，避免周期记账标记丢失
   const edited = add.buildEditedRecord('txn_1', {

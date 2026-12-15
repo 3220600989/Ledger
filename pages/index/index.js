@@ -98,13 +98,21 @@ function buildTrend(year, month, allRecords, count) {
 
 function shortAmount(cents) {
   const value = Number(cents) || 0;
-  if (value >= 1000000) {
-    return (value / 1000000).toFixed(1) + '万';
+  const abs = Math.abs(value);
+  const sign = value < 0 ? '-' : '';
+  // 金额单位为分：千元 = 100000 分，万元 = 1000000 分
+  if (abs >= 1000000) {
+    return sign + trimTrailingZero((abs / 1000000).toFixed(1)) + 'w';
   }
-  if (value >= 100000) {
-    return (value / 10000).toFixed(0) + '千';
+  if (abs >= 100000) {
+    return sign + trimTrailingZero((abs / 100000).toFixed(1)) + 'k';
   }
   return String(Math.round(value / 100));
+}
+
+// 去掉小数末尾的 .0，如 1.0k -> 1k，保留 3.5k
+function trimTrailingZero(text) {
+  return text.replace(/\.0$/, '');
 }
 
 // 按分类汇总支出占比
