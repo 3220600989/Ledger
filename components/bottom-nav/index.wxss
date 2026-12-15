@@ -49,23 +49,23 @@
 }
 
 .nav-add {
-  width: 112rpx;
-  height: 112rpx;
-  border-radius: 40rpx 40rpx 40rpx 12rpx;
-  background: #34362F;
-  box-shadow: 0 12rpx 32rpx rgba(52, 54, 47, 0.28);
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 36rpx 36rpx 36rpx 18rpx;
+  background: #7C9B83;
+  box-shadow: 0 8rpx 20rpx rgba(124, 155, 131, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: -32rpx;
+  margin-top: -14rpx;
 }
 
 .nav-add-plus {
   color: #FFFFFF;
-  font-size: 68rpx;
+  font-size: 56rpx;
   font-weight: 300;
   line-height: 1;
-  margin-top: -6rpx;
+  margin-top: -4rpx;
 }
 
 .nav-add-hover {

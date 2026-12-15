@@ -36,14 +36,35 @@ function run() {
   assert.strictEqual(month.indexOf('3500.00'), -1, '按月导出排除其他月份');
   assert.ok(month.indexOf('-35.50') >= 0, '按月导出包含当月');
 
+  // 排序：日期升序（1 号在上），同日按创建时间升序
+  const lines = all.split('\r\n').filter((line) => line && line.indexOf('合计') !== 0);
+  const dataLines = lines.slice(1);
+  assert.ok(dataLines[0].indexOf('2026-11-01') >= 0, '最早日期排在第一行');
+  assert.ok(dataLines[dataLines.length - 1].indexOf('2026-12-07') >= 0, '最晚日期排在最后一行');
+
+  // 汇总：收入 3500.00，支出 35.50 + 12.00 = 47.50，结余 3452.50
+  assert.ok(all.indexOf('合计,总收入,,,3500.00') >= 0, '总收入汇总正确');
+  assert.ok(all.indexOf('合计,总支出,,,47.50') >= 0, '总支出汇总正确');
+  assert.ok(all.indexOf('合计,结余,,,3452.50') >= 0, '结余汇总正确');
+
+  // 转账不计入收支汇总（避免污染结余）
+  storage.saveRecord({
+    amount: 50000, type: 'transfer', category: 'transfer', note: '',
+    date: '2026-12-08', bookId: 'book_default',
+    accountId: 'account_cash_book_default', toAccountId: account.id
+  });
+  const withTransfer = exportUtil.buildCsv({ scope: 'all' });
+  assert.ok(withTransfer.indexOf('合计,结余,,,3452.50') >= 0, '转账不影响结余');
+  assert.ok(withTransfer.indexOf('转账') >= 0, '转账仍作为明细导出');
+
   assert.strictEqual(exportUtil.monthKey(2026, 12), '2026-12', '月份 key');
   assert.strictEqual(exportUtil.monthKey(2026, 13), '', '非法月份');
 
   const newBook = bookStore.addBook('旅行');
   const byBook = exportUtil.buildCsv({ bookId: newBook.id });
-  assert.strictEqual(byBook.split('\r\n').length, 1, '空账本导出仅表头');
+  assert.ok(byBook.split('\r\n')[0].indexOf('日期,类型') >= 0, '空账本导出含表头');
 
-  return 13;
+  return 20;
 }
 
 module.exports = { name: 'CSV 数据导出', run: run };

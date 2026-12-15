@@ -33,6 +33,8 @@ function csvCell(value) {
 function toCsv(records) {
   const header = ['日期', '类型', '分类', '备注', '金额(元)', '账本', '账户'];
   const lines = [header.map(csvCell).join(',')];
+  let incomeTotal = 0;
+  let expenseTotal = 0;
 
   (records || []).forEach((record) => {
     if (!record) {
@@ -61,7 +63,19 @@ function toCsv(records) {
       account ? account.name : '现金'
     ];
     lines.push(row.map(csvCell).join(','));
+
+    if (!isTransfer && record.type === 'income') {
+      incomeTotal += Number(record.amount) || 0;
+    } else if (!isTransfer && record.type === 'expense') {
+      expenseTotal += Number(record.amount) || 0;
+    }
   });
+
+  const balance = (incomeTotal - expenseTotal) / 100;
+  lines.push('');
+  lines.push(['合计', '总收入', '', '', (incomeTotal / 100).toFixed(2), '', ''].map(csvCell).join(','));
+  lines.push(['合计', '总支出', '', '', (expenseTotal / 100).toFixed(2), '', ''].map(csvCell).join(','));
+  lines.push(['合计', '结余', '', '', balance.toFixed(2), '', ''].map(csvCell).join(','));
 
   return BOM + lines.join('\r\n');
 }
@@ -85,9 +99,9 @@ function buildCsv(options) {
   }
   records = records.slice().sort((a, b) => {
     if (a.date === b.date) {
-      return Number(b.createdAt) - Number(a.createdAt);
+      return Number(a.createdAt) - Number(b.createdAt);
     }
-    return a.date > b.date ? -1 : 1;
+    return a.date > b.date ? 1 : -1;
   });
   return toCsv(records);
 }
