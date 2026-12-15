@@ -48,6 +48,7 @@
             </view>
           </view>
         </view>
+        <view class="hero-slogan">月光有账，浪漫有数。</view>
         <view class="hero-badge-row">
           <text wx:if="{{isCurrentMonth}}" class="stats-tag">· 本月 ·</text>
           <view wx:else class="back-current" bindtap="onBackToCurrent" hover-class="back-current-hover">回到本月</view>

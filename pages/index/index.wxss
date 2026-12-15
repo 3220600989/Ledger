@@ -53,6 +53,14 @@ page {
   font-family: "Songti SC", "STSong", serif;
 }
 
+.hero-slogan {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: #9BA48C;
+  letter-spacing: 2rpx;
+  font-family: "Songti SC", "STSong", serif;
+}
+
 .hero-badge-row {
   min-height: 40rpx;
   margin-top: 10rpx;
