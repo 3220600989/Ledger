@@ -266,7 +266,7 @@ Component({
         const monthRecords = storage.getMonthRecords(year, month).filter((item) => {
           return item && String(item.bookId) === bookId;
         });
-        const budget = budgetStore.getMonthBudget(year, month);
+        const budget = budgetStore.getMonthBudget(year, month, bookId);
         this.buildView(monthRecords, all, budget);
         this.setData({ loading: false });
       }).catch((error) => {
@@ -456,7 +456,7 @@ Component({
       const monthRecords = storage.getMonthRecords(this.data.viewYear, this.data.viewMonth).filter((item) => {
         return item && String(item.bookId) === bookId;
       });
-      const budget = budgetStore.getMonthBudget(this.data.viewYear, this.data.viewMonth);
+      const budget = budgetStore.getMonthBudget(this.data.viewYear, this.data.viewMonth, bookId);
       this.buildView(monthRecords, all, budget);
     },
 

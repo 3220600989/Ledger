@@ -6,7 +6,7 @@
 
     <view class="card">
       <view class="card-title">月度预算</view>
-      <view class="card-desc">设置某个月的支出上限，首页会显示进度与超支提醒。</view>
+      <view class="card-desc">按当前账本设置某个月的支出上限，各账本独立；首页会显示进度与超支提醒。</view>
 
       <view class="field-row">
         <text class="field-label">月份</text>

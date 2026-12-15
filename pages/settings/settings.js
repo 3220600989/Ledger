@@ -62,10 +62,13 @@ Component({
   methods: {
     refreshBudget() {
       const parts = splitMonth(this.data.budgetMonth);
-      const cents = budgetStore.getMonthBudget(parts.year, parts.month);
+      const bookId = bookStore.getCurrentBookId();
+      const book = bookStore.getBook(bookId);
+      const bookLabel = book ? '「' + book.name + '」' : '当前账本';
+      const cents = budgetStore.getMonthBudget(parts.year, parts.month, bookId);
       this.setData({
         budgetInput: cents > 0 ? store.formatAmount(cents) : '',
-        savedText: cents > 0 ? '当前预算：¥' + store.formatAmount(cents) : '当前月份尚未设置预算',
+        savedText: bookLabel + (cents > 0 ? ' 预算：¥' + store.formatAmount(cents) : ' 尚未设置预算'),
         errorText: ''
       });
     },
@@ -91,7 +94,7 @@ Component({
         return;
       }
       const parts = splitMonth(this.data.budgetMonth);
-      if (!budgetStore.setMonthBudget(parts.year, parts.month, cents)) {
+      if (!budgetStore.setMonthBudget(parts.year, parts.month, cents, bookStore.getCurrentBookId())) {
         this.setData({ errorText: '保存失败，请检查月份' });
         return;
       }
@@ -101,7 +104,7 @@ Component({
 
     onClearBudget() {
       const parts = splitMonth(this.data.budgetMonth);
-      budgetStore.clearMonthBudget(parts.year, parts.month);
+      budgetStore.clearMonthBudget(parts.year, parts.month, bookStore.getCurrentBookId());
       this.refreshBudget();
       wx.showToast({ title: '已清除预算', icon: 'none' });
     },
@@ -176,6 +179,7 @@ Component({
       }
       bookStore.setCurrentBookId(id);
       this.refreshBooks();
+      this.refreshBudget();
       wx.showToast({ title: '已切换账本', icon: 'none' });
     },
 
@@ -219,6 +223,7 @@ Component({
           storage.moveRecordsToBook(id, bookStore.DEFAULT_BOOK_ID, defaultAccountId);
           accountStore.removeAccountsOfBook(id);
           recurringStore.removeRulesOfBook(id);
+          budgetStore.clearBookBudgets(id);
           bookStore.removeBook(id);
           this.refreshBooks();
           wx.showToast({ title: '账本已删除', icon: 'none' });
