@@ -46,7 +46,9 @@ Component({
     bookInput: '',
     accounts: [],
     editingAccountId: '',
-    accountInput: ''
+    accountInput: '',
+    storageText: '正在读取…',
+    storageWarn: false
   },
 
   lifetimes: {
@@ -58,10 +60,26 @@ Component({
       });
       this.refreshBudget();
       this.refreshBooks();
+      this.refreshStorage();
     }
   },
 
   methods: {
+    refreshStorage() {
+      const usage = storage.getStorageUsage();
+      if (!usage || !usage.limitSize) {
+        this.setData({ storageText: '当前环境不支持查看占用空间', storageWarn: false });
+        return;
+      }
+      const usedMb = (usage.currentSize / 1024).toFixed(2);
+      const limitMb = (usage.limitSize / 1024).toFixed(0);
+      const ratio = usage.currentSize / usage.limitSize;
+      this.setData({
+        storageText: '已用 ' + usedMb + ' MB / ' + limitMb + ' MB',
+        storageWarn: ratio >= 0.7
+      });
+    },
+
     refreshBudget() {
       const parts = splitMonth(this.data.budgetMonth);
       const bookId = bookStore.getCurrentBookId();

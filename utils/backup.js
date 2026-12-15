@@ -1,6 +1,9 @@
 // utils/backup.js
 // 本地备份与恢复：把所有 ledger_* 存储键打包成带版本号的 JSON 文件。
 // 取消云同步后本地存储是唯一数据源，本模块提供导出/导入兜底能力。
+// 记录改为按月分片后，本模块同时备份索引、迁移标记与所有分片键。
+
+const storage = require('./storage.js');
 
 const STORAGE_KEYS = [
   'ledger_records_v1',
@@ -14,6 +17,11 @@ const STORAGE_KEYS = [
 const FORMAT = 'ledger-backup';
 const VERSION = 1;
 
+const RECORDS_KEY = 'ledger_records_v1';
+const INDEX_KEY = 'ledger_records_v1_index';
+const SHARDED_FLAG = 'ledger_records_v1_sharded';
+const SHARD_PREFIX = 'ledger_records_v1_';
+
 function pad(n) {
   return n < 10 ? '0' + n : String(n);
 }
@@ -25,13 +33,49 @@ function stamp(date) {
     + '-' + pad(d.getHours()) + pad(d.getMinutes());
 }
 
+// 分片键：ledger_records_v1_YYYY-MM
+function isShardKey(key) {
+  if (typeof key !== 'string' || key.indexOf(SHARD_PREFIX) !== 0) {
+    return false;
+  }
+  return /^\d{4}-\d{2}$/.test(key.slice(SHARD_PREFIX.length));
+}
+
+// 记录类键（值为记录数组），恢复时做数组校验
+function isRecordArrayKey(key) {
+  return key === RECORDS_KEY || isShardKey(key);
+}
+
+// 备份允许的所有键：固定白名单 + 索引 + 迁移标记 + 分片
+function isBackupKey(key) {
+  return STORAGE_KEYS.indexOf(key) >= 0
+    || key === INDEX_KEY
+    || key === SHARDED_FLAG
+    || isShardKey(key);
+}
+
+function allBackupKeys() {
+  const keys = STORAGE_KEYS.slice();
+  [INDEX_KEY, SHARDED_FLAG].forEach(function (key) {
+    if (keys.indexOf(key) < 0) {
+      keys.push(key);
+    }
+  });
+  storage.getShardKeys().forEach(function (key) {
+    if (keys.indexOf(key) < 0) {
+      keys.push(key);
+    }
+  });
+  return keys;
+}
+
 /**
  * 收集当前所有 ledger 存储数据，生成备份对象（纯函数，便于测试）
  * @param {Date} now
  */
 function buildSnapshot(now) {
   const data = {};
-  STORAGE_KEYS.forEach(function (key) {
+  allBackupKeys().forEach(function (key) {
     const value = wx.getStorageSync(key);
     // 只备份实际写过的值，空串视为未设置
     if (value !== '' && value !== undefined && value !== null) {
@@ -80,6 +124,12 @@ function parseBackup(text) {
       data[key] = parsed.data[key];
     }
   });
+  // 分片、索引、迁移标记：新版本备份才有
+  Object.keys(parsed.data).forEach(function (key) {
+    if (isBackupKey(key) && STORAGE_KEYS.indexOf(key) < 0) {
+      data[key] = parsed.data[key];
+    }
+  });
   return {
     ok: true,
     snapshot: {
@@ -97,6 +147,26 @@ function isValidRecords(value) {
 }
 
 /**
+ * 覆盖恢复前，清理本地已有的记录分片，避免与备份分片叠加。
+ * 仅当备份确实包含分片或索引时才清理，兼容老格式备份。
+ */
+function clearLocalShards(snapshot) {
+  const data = snapshot.data || {};
+  const hasShardedData = Object.keys(data).some(function (key) {
+    return isShardKey(key) || key === INDEX_KEY;
+  });
+  if (!hasShardedData) {
+    return;
+  }
+  storage.getShardKeys().forEach(function (key) {
+    wx.removeStorageSync(key);
+  });
+  wx.removeStorageSync(RECORDS_KEY);
+  wx.removeStorageSync(INDEX_KEY);
+  wx.removeStorageSync(SHARDED_FLAG);
+}
+
+/**
  * 应用备份。mode='replace' 清空后写入；mode='merge' 仅补齐当前缺失的键。
  * 返回写入的键数量。
  */
@@ -104,7 +174,7 @@ function applySnapshot(snapshot, mode) {
   if (!snapshot || typeof snapshot !== 'object' || !snapshot.data) {
     return { ok: false, error: '备份数据无效' };
   }
-  const keys = Object.keys(snapshot.data);
+  const keys = Object.keys(snapshot.data).filter(isBackupKey);
   // merge 模式只写入本地尚不存在的键，避免覆盖现有数据
   const targetKeys = mode === 'merge'
     ? keys.filter(function (key) {
@@ -112,15 +182,20 @@ function applySnapshot(snapshot, mode) {
       return current === '' || current === undefined || current === null;
     })
     : keys;
+  if (mode === 'replace') {
+    clearLocalShards(snapshot);
+  }
+  let written = 0;
   targetKeys.forEach(function (key) {
     const value = snapshot.data[key];
     // 记录数组做基础校验，损坏数据不写入
-    if (key === 'ledger_records_v1' && !isValidRecords(value)) {
+    if (isRecordArrayKey(key) && !isValidRecords(value)) {
       return;
     }
     wx.setStorageSync(key, value);
+    written += 1;
   });
-  return { ok: true, count: targetKeys.length, keys: targetKeys };
+  return { ok: true, count: written, keys: targetKeys };
 }
 
 /**
@@ -143,6 +218,22 @@ function exportBackup() {
       });
     }
     return { success: true, path: path, bytes: text.length };
+  } catch (error) {
+    return { success: false, error: error && error.message ? error.message : '备份失败' };
+  }
+}
+
+/**
+ * 静默备份：只写文件不弹预览，供迁移前自动留底使用
+ */
+function silentBackup() {
+  try {
+    const now = new Date();
+    const text = serialize(buildSnapshot(now));
+    const fs = wx.getFileSystemManager();
+    const path = wx.env.USER_DATA_PATH + '/ledger-backup-before-migration-' + stamp(now) + '.json';
+    fs.writeFileSync(path, text, 'utf8');
+    return { success: true, path: path };
   } catch (error) {
     return { success: false, error: error && error.message ? error.message : '备份失败' };
   }
@@ -205,5 +296,8 @@ module.exports = {
   applySnapshot: applySnapshot,
   stamp: stamp,
   exportBackup: exportBackup,
-  importBackup: importBackup
+  silentBackup: silentBackup,
+  importBackup: importBackup,
+  isShardKey: isShardKey,
+  isBackupKey: isBackupKey
 };

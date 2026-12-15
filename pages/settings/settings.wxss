@@ -88,6 +88,10 @@ page {
   color: #8E9184;
 }
 
+.storage-warn {
+  color: #D18A6A;
+}
+
 .button-row {
   display: flex;
   flex-direction: row;

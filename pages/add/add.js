@@ -265,12 +265,19 @@ Component({
 
       this.setData({ submitting: true });
 
+      // 写入失败时区分「空间已满」与其他错误，保留当前页内容让用户可重试
+      const failMessage = () => {
+        const err = storage.getLastWriteError();
+        return storage.isQuotaError(err)
+          ? '本地空间已满，请导出备份后清理'
+          : '保存失败，请重试';
+      };
       const finish = (success, message) => {
         this.setData({ submitting: false });
         wx.showToast({
-          title: success ? message : '保存失败',
+          title: success ? message : failMessage(),
           icon: success ? 'success' : 'none',
-          duration: 800,
+          duration: success ? 800 : 2000,
           success: () => {
             if (success) {
               setTimeout(() => {

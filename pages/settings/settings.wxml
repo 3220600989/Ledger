@@ -106,6 +106,7 @@
         <view class="secondary-button danger-text" bindtap="onBackupImportReplace" hover-class="secondary-hover">覆盖恢复</view>
       </view>
       <text class="saved-text">合并：只补缺失数据；覆盖：完全替换现有数据</text>
+      <text class="saved-text {{storageWarn ? 'storage-warn' : ''}}">本地空间：{{storageText}}</text>
     </view>
 
     <view class="card link-card" bindtap="onRecurringTap" hover-class="link-card-hover">

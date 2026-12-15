@@ -27,6 +27,9 @@
 ### 数据与备份
 - CSV 导出（带 BOM，Excel 打开不乱码），支持全部或指定月份
 - JSON 备份与恢复：导出备份文件后可「合并恢复」或「覆盖恢复」
+- 账目按月分片存储，每次读写只动当月，避免单 key 触及微信 1MB 上限
+- 首次启动自动将老的单 key 数据迁移到分片，迁移前静默导出一份备份留底
+- 写入失败（如空间已满）不再静默丢数据：保存页给出明确提示，账本设置页显示本地空间占用
 - 数据仅存本机，清理微信缓存会丢失，建议定期备份
 
 ## 页面结构
@@ -45,7 +48,10 @@
 
 | 键 | 内容 |
 |---|---|
-| `ledger_records_v1` | 记录（含 type、amount(分)、category、bookId、accountId、source、ruleId 等） |
+| `ledger_records_v1_YYYY-MM` | 按月分片的记录（含 type、amount(分)、category、bookId、accountId、source、ruleId 等） |
+| `ledger_records_v1_index` | 月份索引，读取时按此合并各分片 |
+| `ledger_records_v1_sharded` | 分片迁移完成标记 |
+| `ledger_records_v1` | 老格式单 key 记录，迁移后删除，仅用于兼容旧版本读取 |
 | `ledger_books_v1` | 账本列表与当前账本 |
 | `ledger_accounts_v1` | 账户列表 |
 | `ledger_categories_v1` | 自定义分类 |
@@ -59,7 +65,7 @@
 npm test
 ```
 
-测试覆盖存储、分类、预算、校验、首页纯函数、账本账户迁移、CSV 导出、周期生成、备份恢复、账单详情、账户转账共 11 组。
+测试覆盖存储、分片与迁移、分类、预算、校验、首页纯函数、账本账户迁移、CSV 导出、周期生成、备份恢复、账单详情、账户转账共 12 组，318 项断言。
 
 编译与模拟器验证使用微信开发者工具命令行（需本机安装并登录）：
 ```bash

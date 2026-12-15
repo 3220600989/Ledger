@@ -1,6 +1,7 @@
 // tests/run.js - 测试入口：按顺序执行所有用例并汇总（支持异步用例）
 const cases = [
   require('./storage.test.js'),
+  require('./storage-sharding.test.js'),
   require('./category.test.js'),
   require('./budget.test.js'),
   require('./validation.test.js'),
