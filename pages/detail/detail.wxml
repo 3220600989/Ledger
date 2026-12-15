@@ -1,0 +1,63 @@
+<!--detail.wxml - 账单详情-->
+<navigation-bar title="账单详情" back="{{true}}" color="black" background="#F6F1EA"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="page">
+
+    <view wx:if="{{notFound}}" class="state-card">
+      <text class="state-text">这条记录不存在或已被删除</text>
+      <view class="retry-button" bindtap="onBack" hover-class="retry-button-hover">返回</view>
+    </view>
+
+    <block wx:elif="{{detail}}">
+      <!-- 金额主卡 -->
+      <view class="hero-card">
+        <view class="hero-icon {{detail.isTransfer ? 'is-transfer' : (detail.isIncome ? 'is-income' : 'is-expense')}}">{{detail.categoryIcon}}</view>
+        <text class="hero-type">{{detail.typeText}} · {{detail.categoryName}}</text>
+        <text class="hero-amount {{detail.isIncome ? 'income' : 'expense'}}">¥{{detail.amountText}}</text>
+        <text wx:if="{{detail.isRecurring}}" class="hero-tag" bindtap="onViewRule" hover-class="hero-tag-hover">周期记账 · 查看规则 ›</text>
+      </view>
+
+      <!-- 明细 -->
+      <view class="card">
+        <view class="card-title">记录信息</view>
+        <view class="info-row">
+          <text class="info-label">备注</text>
+          <text class="info-value">{{detail.note}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">日期</text>
+          <text class="info-value">{{detail.date}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">账本</text>
+          <text class="info-value">{{detail.bookName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">账户</text>
+          <text class="info-value">{{detail.accountName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">来源</text>
+          <text class="info-value">{{detail.sourceText}}</text>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-title">时间</view>
+        <view class="info-row">
+          <text class="info-label">创建于</text>
+          <text class="info-value">{{detail.createdText}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">更新于</text>
+          <text class="info-value">{{detail.updatedText}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!detail.isTransfer}}" class="edit-button" bindtap="onEdit" hover-class="edit-button-hover">编辑这条记录</view>
+      <view wx:else class="transfer-hint">转账记录不支持编辑，如记录有误可删除后重新转账</view>
+    </block>
+
+  </view>
+</scroll-view>

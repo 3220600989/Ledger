@@ -23,6 +23,21 @@ function run() {
   assert.strictEqual(trend[4].expense, 26800, '上月支出汇总');
   assert.ok(trend[5].incomeHeight >= 4 && trend[5].incomeHeight <= 150, '柱高在范围内');
 
+  // 12 个月模式：默认 6 之外的可选项
+  const trend12 = views.buildTrend(2026, 12, records, 12);
+  assert.strictEqual(trend12.length, 12, '近 12 个月');
+  assert.strictEqual(trend12[11].label, '12月', '末月为当前月');
+  assert.strictEqual(trend12[0].label, '1月', '首月为一月');
+  assert.strictEqual(trend12[11].income, 350000, '12 个月模式汇总正确');
+  assert.strictEqual(views.buildTrend(2026, 12, records, 99).length, 6, '非法月数回退 6 个月');
+
+  // 转账不计入收支统计
+  const withTransfer = views.buildTrend(2026, 12, records.concat([
+    { date: '2026-12-10', type: 'transfer', amount: 999999 }
+  ]), 6);
+  assert.strictEqual(withTransfer[5].income, 350000, '转账不虚增收入');
+  assert.strictEqual(withTransfer[5].expense, 4750, '转账不虚增支出');
+
   const stats = views.buildCategoryStats(records);
   assert.strictEqual(stats.length, 3, '三个支出分类');
   assert.strictEqual(stats[0].amount, 26800, '按金额降序');
@@ -46,7 +61,7 @@ function run() {
   assert.strictEqual(edited.source, 'recurring', '编辑记录保留来源');
   assert.strictEqual(edited.ruleId, 'rule_rent', '编辑记录保留规则 ID');
 
-  return 19;
+  return 26;
 }
 
 module.exports = { name: '首页视图纯函数', run: run };

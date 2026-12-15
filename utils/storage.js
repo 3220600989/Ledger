@@ -91,15 +91,20 @@ function saveRecord(record) {
     return existing && typeof existing[key] === 'string' ? existing[key] : '';
   }
 
+  var type = record.type === 'income' ? 'income'
+    : (record.type === 'transfer' ? 'transfer' : 'expense');
+
   var saved = {
     id: id,
     amount: Number(record.amount) || 0,
-    type: record.type === 'income' ? 'income' : 'expense',
+    type: type,
     category: typeof record.category === 'string' ? record.category : 'other',
     note: typeof record.note === 'string' ? record.note : '',
     date: typeof record.date === 'string' && record.date !== '' ? record.date : todayString(),
     bookId: typeof record.bookId === 'string' && record.bookId !== '' ? record.bookId : DEFAULT_BOOK_ID,
     accountId: typeof record.accountId === 'string' && record.accountId !== '' ? record.accountId : DEFAULT_ACCOUNT_ID,
+    fromAccountId: type === 'transfer' && typeof record.fromAccountId === 'string' ? record.fromAccountId : '',
+    toAccountId: type === 'transfer' && typeof record.toAccountId === 'string' ? record.toAccountId : '',
     source: metaOf('source'),
     ruleId: metaOf('ruleId'),
     createdAt: existingIndex >= 0

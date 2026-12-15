@@ -7,6 +7,8 @@ const bookStore = require('../../utils/book-store.js');
 const accountStore = require('../../utils/account-store.js');
 const storage = require('../../utils/storage.js');
 const exportUtil = require('../../utils/export.js');
+const backupUtil = require('../../utils/backup.js');
+const transfer = require('../../utils/transfer.js');
 const recurringStore = require('../../utils/recurring-store.js');
 
 function pad(n) {
@@ -117,6 +119,54 @@ Component({
       wx.navigateTo({ url: '/pages/recurring/recurring' });
     },
 
+    onBackupExport() {
+      const result = backupUtil.exportBackup();
+      if (!result.success) {
+        wx.showToast({ title: result.error || '备份失败', icon: 'none' });
+        return;
+      }
+      wx.showToast({ title: '备份文件已生成', icon: 'success' });
+    },
+
+    onBackupImportReplace() {
+      this.doImportBackup('replace');
+    },
+
+    onBackupImportMerge() {
+      this.doImportBackup('merge');
+    },
+
+    doImportBackup(mode) {
+      const self = this;
+      wx.showModal({
+        title: mode === 'replace' ? '覆盖恢复' : '合并恢复',
+        content: mode === 'replace'
+          ? '将用备份文件完全替换当前所有数据，现有记录会被清除。确定继续吗？'
+          : '只导入当前缺失的数据，已有的记录与设置不会被覆盖。确定继续吗？',
+        confirmText: '选择文件',
+        confirmColor: '#7C9B83',
+        success: (modalRes) => {
+          if (!modalRes.confirm) {
+            return;
+          }
+          backupUtil.importBackup(mode, (result) => {
+            if (!result.success) {
+              if (result.error !== '已取消') {
+                wx.showToast({ title: result.error || '恢复失败', icon: 'none' });
+              }
+              return;
+            }
+            self.refreshBudget();
+            self.refreshBooks();
+            wx.showToast({
+              title: '已恢复 ' + result.count + ' 项数据',
+              icon: 'success'
+            });
+          });
+        }
+      });
+    },
+
     onExportAll() {
       this.doExport('all');
     },
@@ -146,15 +196,27 @@ Component({
       const books = bookStore.getBooks();
       const currentBookId = bookStore.getCurrentBookId();
       const accounts = accountStore.getAccounts(currentBookId);
+      const balances = transfer.computeBalances(storage.getRecords());
+      const withBalance = accounts.map((item) => {
+        const cents = balances[item.id] || 0;
+        return Object.assign({}, item, {
+          balanceText: store.formatAmount(cents),
+          balanceNegative: cents < 0
+        });
+      });
       this.setData({
         books: books,
         currentBookId: currentBookId,
-        accounts: accounts,
+        accounts: withBalance,
         editingBookId: '',
         bookInput: '',
         editingAccountId: '',
         accountInput: ''
       });
+    },
+
+    onTransferTap() {
+      wx.navigateTo({ url: '/pages/transfer/transfer' });
     },
 
     onBookInput(e) {

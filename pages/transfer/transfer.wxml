@@ -1,0 +1,59 @@
+<!--transfer.wxml - 账户间转账-->
+<navigation-bar title="账户转账" back="{{true}}" color="black" background="#F6F1EA"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="page">
+
+    <view class="intro-card">
+      <text class="intro-text">转账不计入收入与支出，只调整两个账户的余额。</text>
+    </view>
+
+    <view class="form-card">
+      <view class="transfer-row">
+        <view class="transfer-account">
+          <text class="field-label">转出账户</text>
+          <picker mode="selector" range="{{accountNames}}" value="{{fromIndex}}" bindchange="onFromChange">
+            <view class="account-picker"><text>{{fromName}}</text><text class="date-arrow">›</text></view>
+          </picker>
+        </view>
+        <text class="transfer-arrow">→</text>
+        <view class="transfer-account">
+          <text class="field-label">转入账户</text>
+          <picker mode="selector" range="{{accountNames}}" value="{{toIndex}}" bindchange="onToChange">
+            <view class="account-picker"><text>{{toName}}</text><text class="date-arrow">›</text></view>
+          </picker>
+        </view>
+      </view>
+      <text wx:if="{{errors.account}}" class="field-error">{{errors.account}}</text>
+    </view>
+
+    <view class="form-card">
+      <view class="amount-row">
+        <text class="currency">¥</text>
+        <input class="amount-input" type="digit" placeholder="0.00" placeholder-class="amount-placeholder" value="{{amountInput}}" bindinput="onAmountInput" maxlength="12" />
+      </view>
+      <text wx:if="{{errors.amount}}" class="field-error">{{errors.amount}}</text>
+    </view>
+
+    <view class="form-card note-card">
+      <text class="field-label">备注</text>
+      <input class="note-input" placeholder="写点什么（可选）" placeholder-class="note-placeholder" value="{{note}}" bindinput="onNoteInput" maxlength="40" />
+    </view>
+
+    <view class="form-card date-card">
+      <text class="field-label">日期</text>
+      <picker mode="date" value="{{date}}" start="2000-01-01" end="{{today}}" bindchange="onDateChange">
+        <view class="date-value">
+          <text>{{date}}</text>
+          <text class="date-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+    <text wx:if="{{errors.date}}" class="field-error">{{errors.date}}</text>
+
+    <view class="save-button {{submitting ? 'disabled' : ''}}" bindtap="onSave" hover-class="{{submitting ? '' : 'save-button-hover'}}">
+      <text>{{submitting ? '保存中…' : '确认转账'}}</text>
+    </view>
+
+  </view>
+</scroll-view>

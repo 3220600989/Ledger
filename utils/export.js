@@ -38,16 +38,24 @@ function toCsv(records) {
     if (!record) {
       return;
     }
-    const category = categoryStore.findCategory(record.type, record.category);
+    const isTransfer = record.type === 'transfer';
+    const category = isTransfer
+      ? { name: '转账' }
+      : categoryStore.findCategory(record.type, record.category);
     const book = bookStore.getBook(record.bookId);
     const account = accountStore.getAccount(record.accountId);
-    const sign = record.type === 'income' ? '' : '-';
+    const toAccount = isTransfer ? accountStore.getAccount(record.toAccountId) : null;
+    const sign = record.type === 'income' ? '' : (isTransfer ? '' : '-');
     const amount = (Number(record.amount) || 0) / 100;
+    const typeText = isTransfer ? '转账' : (record.type === 'income' ? '收入' : '支出');
+    const noteText = isTransfer
+      ? ((account ? account.name : '') + ' → ' + (toAccount ? toAccount.name : '') + (record.note ? ' · ' + record.note : ''))
+      : (record.note || '');
     const row = [
       record.date || '',
-      record.type === 'income' ? '收入' : '支出',
+      typeText,
       category.name || record.category || '',
-      record.note || '',
+      noteText,
       sign + amount.toFixed(2),
       book ? book.name : '默认账本',
       account ? account.name : '现金'

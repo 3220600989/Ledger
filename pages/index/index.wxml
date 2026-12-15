@@ -93,7 +93,13 @@
 
       <!-- 统计图表 -->
       <view class="chart-card">
-        <view class="card-title">近 6 个月趋势</view>
+        <view class="chart-title-row">
+          <text class="card-title">收支趋势</text>
+          <view class="trend-switch">
+            <text class="trend-switch-item {{trendMonths === 6 ? 'active' : ''}}" data-months="6" bindtap="onTrendMonthsChange" hover-class="trend-switch-hover">6月</text>
+            <text class="trend-switch-item {{trendMonths === 12 ? 'active' : ''}}" data-months="12" bindtap="onTrendMonthsChange" hover-class="trend-switch-hover">12月</text>
+          </view>
+        </view>
         <view class="trend-chart">
           <view class="trend-col" wx:for="{{trend}}" wx:key="key">
             <view class="trend-bars">
@@ -160,21 +166,24 @@
             <text class="date-label">{{group.label}}</text>
           </view>
           <view class="record-list">
-            <view class="record-item" wx:for="{{group.items}}" wx:for-item="record" wx:key="id" data-id="{{record.id}}" data-label="{{record.categoryName}} · {{record.note}}" bindlongpress="onRecordAction" hover-class="record-item-hover">
-              <view class="record-icon {{record.isIncome ? 'is-income' : 'is-expense'}}">
+            <view class="record-item" wx:for="{{group.items}}" wx:for-item="record" wx:key="id" data-id="{{record.id}}" data-label="{{record.categoryName}} · {{record.note}}" bindtap="onRecordTap" bindlongpress="onRecordAction" hover-class="record-item-hover">
+              <view class="record-icon {{record.isTransfer ? 'is-transfer' : (record.isIncome ? 'is-income' : 'is-expense')}}">
                 <text class="icon-text">{{record.icon}}</text>
               </view>
               <view class="record-info">
-                <text class="record-name">{{record.categoryName}}</text>
+                <view class="record-name-row">
+                  <text class="record-name">{{record.categoryName}}</text>
+                  <text wx:if="{{record.isRecurring}}" class="recurring-tag">周期</text>
+                </view>
                 <text class="record-note">{{record.note}}</text>
               </view>
               <view class="record-right">
-                <text class="record-amount {{record.isIncome ? 'income' : 'expense'}}">{{record.amountText}}</text>
+                <text class="record-amount {{record.isTransfer ? 'transfer' : (record.isIncome ? 'income' : 'expense')}}">{{record.amountText}}</text>
               </view>
             </view>
           </view>
         </view>
-        <view class="list-end">— 已显示全部记录 · 长按可编辑或删除 —</view>
+        <view class="list-end">— 已显示全部记录 · 点击看详情 · 长按编辑或删除 —</view>
       </view>
 
       <!-- 空状态 -->
@@ -188,7 +197,5 @@
   </view>
 </scroll-view>
 
-<!-- 底部大 + 按钮 -->
-<view class="add-button" bindtap="onAddTap" hover-class="add-button-hover" aria-label="添加记录">
-  <text class="add-plus">+</text>
-</view>
+<!-- 底部导航：明细 / 记一笔 / 设置 -->
+<bottom-nav active="index"></bottom-nav>

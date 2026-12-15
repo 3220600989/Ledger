@@ -1,0 +1,13 @@
+<view class="bottom-nav">
+  <view class="nav-item {{active === 'index' ? 'active' : ''}}" bindtap="onHome" hover-class="nav-hover">
+    <text class="nav-icon">▤</text>
+    <text class="nav-label">明细</text>
+  </view>
+  <view class="nav-add" bindtap="onAdd" hover-class="nav-add-hover" aria-label="记一笔">
+    <text class="nav-add-plus">+</text>
+  </view>
+  <view class="nav-item {{active === 'settings' ? 'active' : ''}}" bindtap="onSettings" hover-class="nav-hover">
+    <text class="nav-icon">⚙</text>
+    <text class="nav-label">设置</text>
+  </view>
+</view>

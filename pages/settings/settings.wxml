@@ -62,7 +62,10 @@
 
       <view class="manage-list">
         <view class="manage-item" wx:for="{{accounts}}" wx:key="id">
-          <text class="manage-name">{{item.name}}</text>
+          <view class="account-info">
+            <text class="manage-name">{{item.name}}</text>
+            <text class="account-balance {{item.balanceNegative ? 'negative' : ''}}">¥{{item.balanceText}}</text>
+          </view>
           <view wx:if="{{editingAccountId === item.id}}" class="manage-edit">
             <input class="manage-input" value="{{accountInput}}" bindinput="onAccountInput" maxlength="12" />
             <text class="manage-action" bindtap="onSaveAccountName">保存</text>
@@ -78,6 +81,9 @@
         <input class="field-input" value="{{accountInput}}" bindinput="onAccountInput" maxlength="12" placeholder="新账户名称" placeholder-class="input-placeholder" />
         <view class="mini-button" bindtap="onAddAccount" hover-class="mini-button-hover">添加</view>
       </view>
+      <view class="button-row">
+        <view class="primary-button" bindtap="onTransferTap" hover-class="primary-hover">账户间转账</view>
+      </view>
     </view>
 
     <view class="card">
@@ -87,6 +93,19 @@
         <view class="primary-button" bindtap="onExportAll" hover-class="primary-hover">导出全部</view>
         <view class="secondary-button" bindtap="onExportMonth" hover-class="secondary-hover">导出 {{budgetMonth}}</view>
       </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">备份与恢复</view>
+      <view class="card-desc">数据只保存在本机，清理微信缓存会丢失。建议定期导出备份文件并发到自己的聊天或文件传输助手保存。</view>
+      <view class="button-row">
+        <view class="primary-button" bindtap="onBackupExport" hover-class="primary-hover">导出备份</view>
+      </view>
+      <view class="button-row second-row">
+        <view class="secondary-button" bindtap="onBackupImportMerge" hover-class="secondary-hover">合并恢复</view>
+        <view class="secondary-button danger-text" bindtap="onBackupImportReplace" hover-class="secondary-hover">覆盖恢复</view>
+      </view>
+      <text class="saved-text">合并：只补缺失数据；覆盖：完全替换现有数据</text>
     </view>
 
     <view class="card link-card" bindtap="onRecurringTap" hover-class="link-card-hover">

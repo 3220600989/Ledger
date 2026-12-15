@@ -50,10 +50,11 @@ function makeDateLabel(date, todayStr, yesterdayStr) {
   return short + ' · ' + week;
 }
 
-// 近 6 个月收支趋势，柱状高度按最大值的比例换算为 rpx
-function buildTrend(year, month, allRecords) {
+// 近 N 个月收支趋势（默认 6，可切 12），柱状高度按最大值的比例换算为 rpx
+function buildTrend(year, month, allRecords, count) {
+  const months = Number(count) === 12 ? 12 : 6;
   const list = [];
-  for (let i = 5; i >= 0; i -= 1) {
+  for (let i = months - 1; i >= 0; i -= 1) {
     const d = new Date(Number(year), Number(month) - 1 - i, 1);
     const y = d.getFullYear();
     const m = d.getMonth() + 1;
@@ -62,6 +63,9 @@ function buildTrend(year, month, allRecords) {
     let expense = 0;
     (allRecords || []).forEach((record) => {
       if (!record || typeof record.date !== 'string' || record.date.indexOf(prefix) !== 0) {
+        return;
+      }
+      if (record.type === 'transfer') {
         return;
       }
       if (record.type === 'income') {
@@ -173,6 +177,7 @@ Component({
     budgetRemainText: '',
     budgetOverText: '',
     trend: [],
+    trendMonths: 6,
     categoryStats: [],
     bookId: '',
     bookName: '',
@@ -320,20 +325,27 @@ Component({
         }
         return a.date > b.date ? -1 : 1;
       }).forEach((record) => {
-        if (record.type === 'income') {
-          income += Number(record.amount) || 0;
-        } else {
-          expense += Number(record.amount) || 0;
+        const isTransfer = record.type === 'transfer';
+        if (!isTransfer) {
+          if (record.type === 'income') {
+            income += Number(record.amount) || 0;
+          } else {
+            expense += Number(record.amount) || 0;
+          }
         }
 
         const category = categoryStore.findCategory(record.type, record.category);
         const item = {
           id: record.id,
-          icon: category.icon,
-          categoryName: category.name,
+          icon: isTransfer ? '🔁' : category.icon,
+          categoryName: isTransfer ? '转账' : category.name,
           note: record.note || category.name,
           isIncome: record.type === 'income',
-          amountText: (record.type === 'income' ? '+' : '-') + store.formatAmount(record.amount)
+          isTransfer: isTransfer,
+          isRecurring: record.source === 'recurring',
+          amountText: isTransfer
+            ? store.formatAmount(record.amount)
+            : (record.type === 'income' ? '+' : '-') + store.formatAmount(record.amount)
         };
         if (!buckets[record.date]) {
           buckets[record.date] = [];
@@ -357,6 +369,9 @@ Component({
       const seen = {};
       const filterCategories = [];
       (allRecords || []).forEach((record) => {
+        if (record.type === 'transfer') {
+          return;
+        }
         const info = categoryStore.findCategory(record.type, record.category);
         if (!seen[info.key]) {
           seen[info.key] = true;
@@ -377,7 +392,7 @@ Component({
         filterActive: filterActive,
         filterCount: filtered.length,
         filterCategories: filterCategories,
-        trend: buildTrend(this.data.viewYear, this.data.viewMonth, allRecords),
+        trend: buildTrend(this.data.viewYear, this.data.viewMonth, allRecords, this.data.trendMonths),
         categoryStats: buildCategoryStats(filtered),
         budgetCents: budget,
         budgetText: budget > 0 ? store.formatAmount(budget) : '',
@@ -414,6 +429,15 @@ Component({
       });
       this.syncMonthView();
       this.loadRecords();
+    },
+
+    onTrendMonthsChange(e) {
+      const months = Number(e.currentTarget.dataset.months) === 12 ? 12 : 6;
+      if (months === this.data.trendMonths) {
+        return;
+      }
+      this.setData({ trendMonths: months });
+      this.refreshFiltered();
     },
 
     onToggleFilter() {
@@ -463,6 +487,14 @@ Component({
     onBudgetTap() {
       const key = budgetStore.monthKey(this.data.viewYear, this.data.viewMonth);
       wx.navigateTo({ url: '/pages/settings/settings?month=' + encodeURIComponent(key) });
+    },
+
+    onRecordTap(e) {
+      const id = e.currentTarget.dataset.id;
+      if (!id) {
+        return;
+      }
+      wx.navigateTo({ url: '/pages/detail/detail?id=' + encodeURIComponent(id) });
     },
 
     onRecordAction(e) {

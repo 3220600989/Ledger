@@ -24,6 +24,23 @@ function run() {
   assert.strictEqual(cat.findCategory('expense', created.key).name, '医疗', '删除后历史仍显示原名');
   assert.strictEqual(cat.findCategory('expense', 'not_exist').name, '未分类', '未知分类回退');
 
+  // 改名与改图标：新增一个分类后修改，历史 key 关联不变
+  const editable = cat.addCategory('expense', '宠物', '🐾');
+  const renamed = cat.renameCategory('expense', editable.key, '萌宠');
+  assert.ok(renamed && renamed.name === '萌宠', '改名成功');
+  assert.strictEqual(cat.findCategory('expense', editable.key).name, '萌宠', '改名后按 key 查到新名');
+  const reIconed = cat.updateCategoryIcon('expense', editable.key, '🐶');
+  assert.ok(reIconed && reIconed.icon === '🐶', '改图标成功');
+  assert.strictEqual(cat.findCategory('expense', editable.key).icon, '🐶', '改图标后展示同步');
+  assert.strictEqual(cat.renameCategory('expense', editable.key, '餐饮'), false, '改为重名返回 false');
+  assert.strictEqual(cat.renameCategory('expense', editable.key, '   '), false, '改为空名返回 false');
+  assert.strictEqual(cat.updateCategory('expense', 'not_exist', { name: 'x' }), false, '未知分类更新返回 false');
+  assert.strictEqual(cat.findCategory('expense', editable.key).name, '萌宠', '失败操作不改动数据');
+  // 删除后快照也应同步到最新名称
+  cat.removeCategory('expense', editable.key);
+  assert.strictEqual(cat.findCategory('expense', editable.key).name, '萌宠', '删除快照用最新名称');
+  assert.strictEqual(cat.findCategory('expense', editable.key).icon, '🐶', '删除快照用最新图标');
+
   const before = cat.getCategories('income').length;
   for (let i = 0; i < before; i += 1) {
     cat.removeCategory('income', cat.getCategories('income')[0].key);
@@ -33,7 +50,7 @@ function run() {
   cat.resetCategories();
   assert.strictEqual(cat.getCategories('expense').length, expense.length, '恢复默认');
 
-  return 14;
+  return 25;
 }
 
 module.exports = { name: 'category-store 自定义分类', run: run };

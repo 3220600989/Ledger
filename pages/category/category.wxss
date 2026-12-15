@@ -92,6 +92,19 @@ page {
   color: #34362F;
 }
 
+.row-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.edit-link {
+  font-size: 24rpx;
+  color: #7C9B83;
+  padding: 10rpx 16rpx;
+}
+
 .delete-button {
   width: 56rpx;
   height: 56rpx;
@@ -105,6 +118,72 @@ page {
 
 .delete-hover {
   opacity: 0.6;
+}
+
+.edit-panel {
+  background: #F6F1EA;
+  border-radius: 24rpx;
+  padding: 24rpx;
+  margin: 8rpx 0 20rpx;
+}
+
+.edit-name-input {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 18rpx 20rpx;
+  font-size: 28rpx;
+  color: #34362F;
+  margin-bottom: 20rpx;
+}
+
+.edit-icon-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.edit-icon-option {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 18rpx;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid transparent;
+}
+
+.edit-icon-option text {
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+.edit-icon-option.selected {
+  background: rgba(124, 155, 131, 0.14);
+  border-color: #7C9B83;
+}
+
+.edit-actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 24rpx;
+  margin-top: 20rpx;
+}
+
+.edit-cancel {
+  font-size: 26rpx;
+  color: #8E9184;
+  padding: 12rpx 24rpx;
+}
+
+.edit-save {
+  font-size: 26rpx;
+  color: #FFFFFF;
+  background: #7C9B83;
+  border-radius: 99rpx;
+  padding: 12rpx 36rpx;
 }
 
 .icon-grid {

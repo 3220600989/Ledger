@@ -16,10 +16,27 @@
     <view class="card">
       <view class="card-title">当前分类（{{categories.length}}）</view>
       <view class="category-list">
-        <view class="category-row" wx:for="{{categories}}" wx:key="key">
-          <view class="cat-icon"><text>{{item.icon}}</text></view>
-          <text class="cat-name">{{item.name}}</text>
-          <view class="delete-button" data-key="{{item.key}}" data-name="{{item.name}}" bindtap="onRemove" hover-class="delete-hover" aria-label="删除分类">×</view>
+        <view class="category-item-block" wx:for="{{categories}}" wx:key="key">
+          <view class="category-row">
+            <view class="cat-icon"><text>{{item.icon}}</text></view>
+            <text class="cat-name">{{item.name}}</text>
+            <view class="row-actions">
+              <text class="edit-link" data-key="{{item.key}}" data-name="{{item.name}}" data-icon="{{item.icon}}" bindtap="onEditTap">编辑</text>
+              <view class="delete-button" data-key="{{item.key}}" data-name="{{item.name}}" bindtap="onRemove" hover-class="delete-hover" aria-label="删除分类">×</view>
+            </view>
+          </view>
+          <view wx:if="{{editingKey === item.key}}" class="edit-panel">
+            <input class="edit-name-input" value="{{editName}}" bindinput="onEditNameInput" maxlength="8" placeholder="分类名称" placeholder-class="name-placeholder" />
+            <view class="edit-icon-grid">
+              <view class="edit-icon-option {{editIcon === option ? 'selected' : ''}}" wx:for="{{iconOptions}}" wx:for-item="option" wx:key="*this" data-icon="{{option}}" bindtap="onEditIconTap">
+                <text>{{option}}</text>
+              </view>
+            </view>
+            <view class="edit-actions">
+              <text class="edit-cancel" bindtap="onCancelEdit">取消</text>
+              <text class="edit-save" bindtap="onSaveEdit">保存</text>
+            </view>
+          </view>
         </view>
       </view>
     </view>

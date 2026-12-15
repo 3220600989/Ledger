@@ -95,6 +95,35 @@ page {
   margin-top: 32rpx;
 }
 
+.second-row {
+  margin-top: 20rpx;
+}
+
+.account-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.account-balance {
+  font-size: 24rpx;
+  color: #7C9B83;
+  margin-top: 4rpx;
+}
+
+.account-balance.negative {
+  color: #B46045;
+}
+
+.second-row .secondary-button {
+  flex: 1;
+  width: auto;
+}
+
+.danger-text {
+  color: #B46045;
+}
+
 .primary-button {
   flex: 1;
   text-align: center;

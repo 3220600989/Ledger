@@ -13,7 +13,10 @@ Component({
     categories: [],
     nameInput: '',
     selectedIcon: '📦',
-    iconOptions: ICON_OPTIONS
+    iconOptions: ICON_OPTIONS,
+    editingKey: '',
+    editName: '',
+    editIcon: '📦'
   },
 
   lifetimes: {
@@ -26,7 +29,10 @@ Component({
     loadCategories() {
       this.setData({
         categories: categoryStore.getCategories(this.data.type),
-        nameInput: ''
+        nameInput: '',
+        editingKey: '',
+        editName: '',
+        editIcon: '📦'
       });
     },
 
@@ -56,6 +62,47 @@ Component({
       }
       this.loadCategories();
       wx.showToast({ title: '已添加', icon: 'success' });
+    },
+
+    onEditTap(e) {
+      const key = e.currentTarget.dataset.key;
+      const name = e.currentTarget.dataset.name || '';
+      const icon = e.currentTarget.dataset.icon || '📦';
+      this.setData({
+        editingKey: key,
+        editName: name,
+        editIcon: icon
+      });
+    },
+
+    onEditNameInput(e) {
+      this.setData({ editName: e.detail.value });
+    },
+
+    onEditIconTap(e) {
+      this.setData({ editIcon: e.currentTarget.dataset.icon });
+    },
+
+    onSaveEdit() {
+      const name = String(this.data.editName || '').trim();
+      if (name === '') {
+        wx.showToast({ title: '请输入分类名称', icon: 'none' });
+        return;
+      }
+      const updated = categoryStore.updateCategory(this.data.type, this.data.editingKey, {
+        name: name,
+        icon: this.data.editIcon
+      });
+      if (!updated) {
+        wx.showToast({ title: '分类名称重复或无效', icon: 'none' });
+        return;
+      }
+      this.loadCategories();
+      wx.showToast({ title: '已保存', icon: 'success' });
+    },
+
+    onCancelEdit() {
+      this.setData({ editingKey: '', editName: '', editIcon: '📦' });
     },
 
     onRemove(e) {
