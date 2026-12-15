@@ -266,15 +266,28 @@ Component({
 
     onDeleteAccount(e) {
       const id = e.currentTarget.dataset.id;
+      const account = accountStore.getAccount(id);
+      if (!account) {
+        return;
+      }
+      const others = accountStore.getAccounts(account.bookId).filter((item) => item.id !== id);
+      if (others.length === 0) {
+        wx.showToast({ title: '至少保留一个账户', icon: 'none' });
+        return;
+      }
+      const defaultId = accountStore.getDefaultAccountId(account.bookId);
+      const target = others.find((item) => item.id === defaultId) || others[0];
+      const count = storage.getRecords().filter((item) => item && String(item.accountId) === id).length;
       wx.showModal({
         title: '删除账户',
-        content: '删除这个账户吗？其下记录将保留，但会显示为现金账户。',
+        content: '删除「' + account.name + '」吗？其下 ' + count + ' 笔记录将转移到「' + target.name + '」账户。',
         confirmText: '删除',
         confirmColor: '#E5484D',
         success: (res) => {
           if (!res.confirm) {
             return;
           }
+          storage.moveRecordsToAccount(id, target.id);
           if (!accountStore.removeAccount(id)) {
             wx.showToast({ title: '至少保留一个账户', icon: 'none' });
             return;

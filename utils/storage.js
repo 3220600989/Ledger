@@ -7,6 +7,8 @@
 //   bookId, accountId, source, ruleId }
 // 老数据迁移：读取时缺失的 bookId / accountId 补默认值；历史软删除记录继续隐藏，写回时自动清除。
 
+var accountStore = require('./account-store.js');
+
 var STORAGE_KEY = 'ledger_records_v1';
 var DEFAULT_BOOK_ID = 'book_default';
 var DEFAULT_ACCOUNT_ID = 'account_cash_book_default';
@@ -190,11 +192,70 @@ function moveRecordsToBook(fromBookId, toBookId, toAccountId) {
   return moved;
 }
 
+/**
+ * 把某账户下的记录迁移到另一个账户（删除账户时用）。
+ * @returns {Number} 迁移的记录数
+ */
+function moveRecordsToAccount(fromAccountId, toAccountId) {
+  var from = String(fromAccountId === undefined || fromAccountId === null ? '' : fromAccountId);
+  var to = String(toAccountId === undefined || toAccountId === null ? '' : toAccountId);
+  if (from === '' || to === '' || from === to) {
+    return 0;
+  }
+  var records = readAll();
+  var moved = 0;
+  records.forEach(function (item) {
+    if (item && String(item.accountId) === from) {
+      item.accountId = to;
+      moved += 1;
+    }
+  });
+  if (moved > 0) {
+    writeAll(records);
+  }
+  return moved;
+}
+
+/**
+ * 修复孤儿记录：accountId 指向已不存在账户的记录，改为所属账本的默认账户。
+ * 同时修正账户归属与记录 bookId 不一致的情况。启动时调用一次，写回结果。
+ * @returns {Number} 修复的记录数
+ */
+function repairOrphanAccounts() {
+  var records = readAll();
+  if (records.length === 0) {
+    return 0;
+  }
+  var fixed = 0;
+  records.forEach(function (item) {
+    if (!item) {
+      return;
+    }
+    var account = accountStore.getAccount(item.accountId);
+    var bookId = typeof item.bookId === 'string' && item.bookId !== '' ? item.bookId : DEFAULT_BOOK_ID;
+    // 账户不存在，或账户属于别的账本，都视为孤儿
+    if (account && account.bookId === bookId) {
+      return;
+    }
+    var fallback = accountStore.getDefaultAccountId(bookId);
+    if (fallback && fallback !== item.accountId) {
+      item.accountId = fallback;
+      fixed += 1;
+    }
+  });
+  if (fixed > 0) {
+    writeAll(records);
+  }
+  return fixed;
+}
+
 module.exports = {
   saveRecord: saveRecord,
   getRecords: getRecords,
   deleteRecord: deleteRecord,
   getMonthRecords: getMonthRecords,
   getBookRecords: getBookRecords,
-  moveRecordsToBook: moveRecordsToBook
+  moveRecordsToBook: moveRecordsToBook,
+  moveRecordsToAccount: moveRecordsToAccount,
+  repairOrphanAccounts: repairOrphanAccounts
 };

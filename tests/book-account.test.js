@@ -67,7 +67,39 @@ function run() {
   assert.strictEqual(old.accountId, 'account_cash_book_default', '老记录补默认账户');
   assert.strictEqual(old.images, undefined, '老记录不再补图片字段');
 
-  return 24;
+  // 删除账户时显式迁移记录（治本：不再产生孤儿）
+  global.wx = mock.createMemory();
+  const bookId = bookStore.DEFAULT_BOOK_ID;
+  const cashId = accountStore.getDefaultAccountId(bookId);
+  const bank = accountStore.addAccount(bookId, '银行卡', 'bank');
+  const r1 = storage.saveRecord({ amount: 100, type: 'expense', bookId: bookId, accountId: bank.id });
+  const r2 = storage.saveRecord({ amount: 200, type: 'expense', bookId: bookId, accountId: bank.id });
+  const r3 = storage.saveRecord({ amount: 300, type: 'expense', bookId: bookId, accountId: cashId });
+  assert.strictEqual(storage.moveRecordsToAccount(bank.id, cashId), 2, '迁移两条银行卡记录');
+  assert.strictEqual(storage.moveRecordsToAccount(bank.id, cashId), 0, '重复迁移返回 0');
+  const afterMove = storage.getRecords();
+  assert.strictEqual(afterMove.find((item) => item.id === r1.id).accountId, cashId, '记录一已改账户');
+  assert.strictEqual(afterMove.find((item) => item.id === r2.id).accountId, cashId, '记录二已改账户');
+  assert.strictEqual(afterMove.find((item) => item.id === r3.id).accountId, cashId, '其他账户记录不变');
+  assert.strictEqual(accountStore.removeAccount(bank.id), true, '账户删除成功');
+  assert.strictEqual(accountStore.getAccount(bank.id), null, '账户定义已移除');
+
+  // 启动时修复历史孤儿记录（治本：清理已产生的脏数据）
+  const orphanId = 'acct_deleted_orphan';
+  const r4 = storage.saveRecord({ amount: 400, type: 'expense', bookId: bookId, accountId: orphanId });
+  assert.strictEqual(storage.getRecords().find((item) => item.id === r4.id).accountId, orphanId, '孤儿记录写入时保留原账户ID');
+  assert.strictEqual(storage.repairOrphanAccounts(), 1, '修复一条孤儿记录');
+  assert.strictEqual(storage.getRecords().find((item) => item.id === r4.id).accountId, cashId, '孤儿记录改到默认账户');
+  assert.strictEqual(storage.repairOrphanAccounts(), 0, '重复修复返回 0');
+
+  // 账户跨账本归属不一致也视为孤儿
+  const otherBook = bookStore.addBook('修复测试账本');
+  const otherCashId = accountStore.getDefaultAccountId(otherBook.id);
+  const r5 = storage.saveRecord({ amount: 500, type: 'expense', bookId: otherBook.id, accountId: cashId });
+  assert.strictEqual(storage.repairOrphanAccounts(), 1, '修复一条跨账本错配记录');
+  assert.strictEqual(storage.getRecords().find((item) => item.id === r5.id).accountId, otherCashId, '错配记录改到本账本默认账户');
+
+  return 36;
 }
 
 module.exports = { name: '账本账户与数据迁移', run: run };
