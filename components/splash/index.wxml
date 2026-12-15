@@ -1,0 +1,11 @@
+<!-- splash - 启动动画遮罩，播完自动消失 -->
+<view wx:if="{{visible}}" class="splash-mask {{leaving ? 'splash-leaving' : ''}}" bindtap="onTap">
+  <view class="splash-content">
+    <view class="splash-emblem">
+      <view class="splash-crescent"></view>
+    </view>
+    <view class="splash-title">月光账簿</view>
+    <view class="splash-divider"></view>
+    <view class="splash-slogan">月光有账，浪漫有数。</view>
+  </view>
+</view>

@@ -545,7 +545,10 @@ Component({
       wx.navigateTo({
         url: '/pages/add/add'
       });
-    }
+    },
+
+    // 启动动画播放完毕（组件遮罩已自行移除）；首页无需额外处理，保留钩子便于后续扩展
+    onSplashDone() {}
   }
 });
 

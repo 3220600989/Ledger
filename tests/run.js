@@ -11,7 +11,8 @@ const cases = [
   require('./recurring.test.js'),
   require('./backup.test.js'),
   require('./detail.test.js'),
-  require('./transfer.test.js')
+  require('./transfer.test.js'),
+  require('./splash.test.js')
 ];
 
 async function main() {
