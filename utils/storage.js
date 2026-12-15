@@ -80,6 +80,17 @@ function saveRecord(record) {
     }
   }
 
+  // source / ruleId 是记录来源元数据（周期记账写入），编辑普通字段时不应被抹掉。
+  // 调用方显式传入（含空字符串）时尊重；未传入时继承已有记录的值。
+  var existing = existingIndex >= 0 ? records[existingIndex] : null;
+
+  function metaOf(key) {
+    if (record[key] !== undefined && record[key] !== null) {
+      return typeof record[key] === 'string' ? record[key] : '';
+    }
+    return existing && typeof existing[key] === 'string' ? existing[key] : '';
+  }
+
   var saved = {
     id: id,
     amount: Number(record.amount) || 0,
@@ -89,8 +100,8 @@ function saveRecord(record) {
     date: typeof record.date === 'string' && record.date !== '' ? record.date : todayString(),
     bookId: typeof record.bookId === 'string' && record.bookId !== '' ? record.bookId : DEFAULT_BOOK_ID,
     accountId: typeof record.accountId === 'string' && record.accountId !== '' ? record.accountId : DEFAULT_ACCOUNT_ID,
-    source: typeof record.source === 'string' && record.source !== '' ? record.source : '',
-    ruleId: typeof record.ruleId === 'string' && record.ruleId !== '' ? record.ruleId : '',
+    source: metaOf('source'),
+    ruleId: metaOf('ruleId'),
     createdAt: existingIndex >= 0
       ? Number(records[existingIndex].createdAt) || now
       : (Number.isFinite(Number(record.createdAt)) && Number(record.createdAt) > 0

@@ -6,6 +6,7 @@ function run() {
   global.wx = mock.createMemory();
   global.Component = function registerComponent() {};
   const views = require('../pages/index/index.js');
+  const add = require('../pages/add/add.js');
 
   const records = [
     { date: '2026-12-01', type: 'income', amount: 350000 },
@@ -34,7 +35,18 @@ function run() {
   assert.strictEqual(views.shortAmount(1000000), '1.0万', '万单位');
   assert.strictEqual(views.shortAmount(100000), '10千', '千单位');
 
-  return 15;
+  // 编辑保存构造的记录需带上来源元数据，避免周期记账标记丢失
+  const edited = add.buildEditedRecord('txn_1', {
+    amount: 4000, type: 'expense', category: 'food', note: '改', date: '2026-12-06',
+    bookId: 'book_default', accountId: 'account_cash_book_default',
+    source: 'recurring', ruleId: 'rule_rent'
+  });
+  assert.strictEqual(edited.id, 'txn_1', '编辑记录带原 ID');
+  assert.strictEqual(edited.amount, 4000, '编辑记录更新金额');
+  assert.strictEqual(edited.source, 'recurring', '编辑记录保留来源');
+  assert.strictEqual(edited.ruleId, 'rule_rent', '编辑记录保留规则 ID');
+
+  return 19;
 }
 
 module.exports = { name: '首页视图纯函数', run: run };

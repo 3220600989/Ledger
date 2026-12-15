@@ -21,6 +21,23 @@ function findInList(list, key) {
   return false;
 }
 
+// 编辑保存时构造记录：带上来源元数据，避免周期记账标记被抹掉。
+// 导出为纯函数便于单测覆盖（页面交互难以自动化）。
+function buildEditedRecord(editingId, payload) {
+  return {
+    id: editingId,
+    amount: payload.amount,
+    type: payload.type,
+    category: payload.category,
+    note: payload.note,
+    date: payload.date,
+    bookId: payload.bookId,
+    accountId: payload.accountId,
+    source: typeof payload.source === 'string' ? payload.source : '',
+    ruleId: typeof payload.ruleId === 'string' ? payload.ruleId : ''
+  };
+}
+
 Component({
   // 页面路径参数：/pages/add/add?id=xxx 时进入编辑模式
   properties: {
@@ -34,6 +51,8 @@ Component({
     pageTitle: '记一笔',
     saveText: '保存记录',
     editingId: '',
+    source: '',
+    ruleId: '',
     type: 'expense',
     categories: [],
     selectedCategory: '',
@@ -131,7 +150,9 @@ Component({
         accountNames: targetAccounts.map((item) => item.name),
         accountIndex: this.accountIndex(targetAccounts, targetAccountId),
         accountId: targetAccountId,
-        accountName: this.accountLabel(targetAccounts, targetAccountId)
+        accountName: this.accountLabel(targetAccounts, targetAccountId),
+        source: typeof target.source === 'string' ? target.source : '',
+        ruleId: typeof target.ruleId === 'string' ? target.ruleId : ''
       });
     }
   },
@@ -261,16 +282,11 @@ Component({
       };
 
       if (this.data.editingId) {
-        const record = {
-          id: this.data.editingId,
-          amount: payload.amount,
-          type: payload.type,
-          category: payload.category,
-          note: payload.note,
-          date: payload.date,
-          bookId: payload.bookId,
-          accountId: payload.accountId
-        };
+        const editPayload = Object.assign({}, payload, {
+          source: this.data.source,
+          ruleId: this.data.ruleId
+        });
+        const record = buildEditedRecord(this.data.editingId, editPayload);
         const saved = storage.saveRecord(record);
         finish(Boolean(saved), '已更新');
         return;
@@ -282,3 +298,7 @@ Component({
     }
   }
 });
+
+module.exports = {
+  buildEditedRecord: buildEditedRecord
+};
