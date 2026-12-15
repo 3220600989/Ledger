@@ -12,7 +12,6 @@ const cases = [
   require('./backup.test.js'),
   require('./detail.test.js'),
   require('./transfer.test.js'),
-  require('./splash.test.js'),
   require('./reset.test.js')
 ];
 

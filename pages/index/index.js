@@ -190,9 +190,7 @@ Component({
     bookId: '',
     bookName: '',
     bookNames: [],
-    bookIndex: 0,
-    // 启动动画在账目数据就绪、首屏可渲染后才挂载，避免加载慢时动画被后台消耗
-    splashReady: false
+    bookIndex: 0
   },
 
   lifetimes: {
@@ -283,11 +281,10 @@ Component({
         });
         const budget = budgetStore.getMonthBudget(year, month, bookId);
         this.buildView(monthRecords, all, budget);
-        this.setData({ loading: false, splashReady: true });
+        this.setData({ loading: false });
       }).catch((error) => {
         this.setData({
           loading: false,
-          splashReady: true,
           loadError: error && error.message ? error.message : '读取账本失败'
         });
       });
@@ -548,10 +545,7 @@ Component({
       wx.navigateTo({
         url: '/pages/add/add'
       });
-    },
-
-    // 启动动画播放完毕（组件遮罩已自行移除）；首页无需额外处理，保留钩子便于后续扩展
-    onSplashDone() {}
+    }
   }
 });
 
