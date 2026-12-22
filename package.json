@@ -1,6 +1,6 @@
 {
   "name": "ledger-miniprogram",
-  "version": "1.1.0",
+  "version": "2.2.6",
   "private": true,
   "description": "记账小程序 - 本地逻辑层自动化测试",
   "scripts": {
