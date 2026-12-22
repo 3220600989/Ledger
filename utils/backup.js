@@ -1,3 +1,4 @@
+const batch = require('./storage-batch.js');
 // utils/backup.js
 // 本地备份与恢复：把所有 ledger_* 存储键打包成带版本号的 JSON 文件。
 // 取消云同步后本地存储是唯一数据源，本模块提供导出/导入兜底能力。
@@ -40,7 +41,7 @@ function isShardKey(key) {
   if (typeof key !== 'string' || key.indexOf(SHARD_PREFIX) !== 0) {
     return false;
   }
-  return /^\d{4}-\d{2}$/.test(key.slice(SHARD_PREFIX.length));
+  return key === SHARD_PREFIX + 'misc' || /^\d{4}-\d{2}$/.test(key.slice(SHARD_PREFIX.length));
 }
 
 // 记录类键（值为记录数组），恢复时做数组校验
@@ -144,65 +145,75 @@ function parseBackup(text) {
   };
 }
 
-function isValidRecords(value) {
-  return Array.isArray(value);
-}
-
-/**
- * 覆盖恢复前，清理本地已有的记录分片，避免与备份分片叠加。
- * 仅当备份确实包含分片或索引时才清理，兼容老格式备份。
- */
-function clearLocalShards(snapshot) {
-  const data = snapshot.data || {};
-  const hasShardedData = Object.keys(data).some(function (key) {
-    return isShardKey(key) || key === INDEX_KEY;
-  });
-  if (!hasShardedData) {
-    return;
+function validEntry(key, value) {
+  if (isRecordArrayKey(key)) {
+    return Array.isArray(value) && value.every(record =>
+      record && ['string', 'number'].includes(typeof record.id) && String(record.id).trim() &&
+      Number.isSafeInteger(record.amount) && record.amount > 0 &&
+      ['expense', 'income', 'transfer'].includes(record.type) &&
+      typeof record.date === 'string' &&
+      (key === RECORDS_KEY || key === SHARD_PREFIX + 'misc' || key === SHARD_PREFIX + record.date.slice(0, 7)));
   }
-  storage.getShardKeys().forEach(function (key) {
-    wx.removeStorageSync(key);
-  });
-  wx.removeStorageSync(RECORDS_KEY);
-  wx.removeStorageSync(INDEX_KEY);
-  wx.removeStorageSync(SHARDED_FLAG);
+  if (key === SHARDED_FLAG) return typeof value === 'boolean';
+  if (key === INDEX_KEY) return Array.isArray(value) && value.every(month =>
+    typeof month === 'string' && isShardKey(SHARD_PREFIX + month));
+  if (key === 'ledger_recurring_v1') return Array.isArray(value);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  if (key === 'ledger_books_v1') return Array.isArray(value.books);
+  if (key === 'ledger_accounts_v1') return Array.isArray(value.accounts);
+  if (key === 'ledger_categories_v1') return Array.isArray(value.expense) && Array.isArray(value.income);
+  return true;
 }
 
-/**
- * 应用备份。mode='replace' 清空后写入；mode='merge' 仅补齐当前缺失的键。
- * 返回写入的键数量。
- */
 function applySnapshot(snapshot, mode) {
-  if (!snapshot || typeof snapshot !== 'object' || !snapshot.data) {
-    return { ok: false, error: '备份数据无效' };
+  const data = snapshot && snapshot.data;
+  const keys = Object.keys(data || {}).filter(isBackupKey);
+  if (!['replace', 'merge'].includes(mode) || !keys.length ||
+      !keys.every(key => validEntry(key, data[key])) ||
+      (data[INDEX_KEY] || []).some(month => !data[SHARD_PREFIX + month])) {
+    return { ok: false, error: '备份不完整或已损坏' };
   }
-  const keys = Object.keys(snapshot.data).filter(isBackupKey);
-  // merge 模式只写入本地尚不存在的键，避免覆盖现有数据
-  const targetKeys = mode === 'merge'
-    ? keys.filter(function (key) {
-      const current = wx.getStorageSync(key);
-      return current === '' || current === undefined || current === null;
-    })
-    : keys;
+  if (mode === 'replace' && !keys.some(isRecordArrayKey) && storage.getRecords().length) {
+    return { ok: false, error: '备份无账目，已取消覆盖' };
+  }
+  const changes = {};
   if (mode === 'replace') {
-    clearLocalShards(snapshot);
+    allBackupKeys().forEach(key => { changes[key] = undefined; });
+    keys.forEach(key => { changes[key] = data[key]; });
+  } else {
+    // 同月也按记录 ID 补齐，本机修改过的记录优先。
+    const ids = new Set(storage.getRecords().map(item => String(item.id)));
+    keys.forEach(key => {
+      if (key === INDEX_KEY || key === SHARDED_FLAG) return;
+      const current = wx.getStorageSync(key);
+      if (isRecordArrayKey(key)) {
+        const missing = data[key].filter(item => {
+          const id = String(item.id);
+          if (ids.has(id)) return false;
+          ids.add(id);
+          return true;
+        });
+        if (missing.length) changes[key] = (current || []).concat(missing);
+      } else if (current === '' || current == null) {
+        changes[key] = data[key];
+      }
+    });
   }
-  let written = 0;
-  targetKeys.forEach(function (key) {
-    const value = snapshot.data[key];
-    // 记录数组做基础校验，损坏数据不写入
-    if (isRecordArrayKey(key) && !isValidRecords(value)) {
-      return;
-    }
-    wx.setStorageSync(key, value);
-    written += 1;
-  });
-  return { ok: true, count: written, keys: targetKeys };
+  const written = Object.keys(changes).filter(key => changes[key] !== undefined);
+  const shards = written.filter(isShardKey);
+  if (shards.length) {
+    const existing = mode === 'merge' ? storage.getShardKeys() : [];
+    changes[INDEX_KEY] = Array.from(new Set(existing.concat(shards).map(key => key.slice(SHARD_PREFIX.length)))).sort();
+  }
+  if (changes[RECORDS_KEY]) changes[SHARDED_FLAG] = false;
+  const result = batch.commit(changes);
+  if (!result.ok) {
+    return { ok: false, error: result.rollbackFailed ? '恢复中断，请核对账目' : '写入失败，已保留原数据' };
+  }
+  return { ok: true, count: written.length, keys: written };
 }
 
-/**
- * 导出备份：写文件并打开系统预览（可在微信中转发保存）
- */
+// 生成文件，由设置页发起分享。
 function exportBackup() {
   try {
     const now = new Date();
@@ -211,14 +222,6 @@ function exportBackup() {
     const fs = wx.getFileSystemManager();
     const path = wx.env.USER_DATA_PATH + '/ledger-backup-' + stamp(now) + '.json';
     fs.writeFileSync(path, text, 'utf8');
-    if (typeof wx.openDocument === 'function') {
-      wx.openDocument({
-        filePath: path,
-        fileType: 'json',
-        showMenu: true,
-        fail: function () {}
-      });
-    }
     return { success: true, path: path, bytes: text.length };
   } catch (error) {
     return { success: false, error: error && error.message ? error.message : '备份失败' };
@@ -334,15 +337,13 @@ function resetAllData(options) {
   }
 
   const keys = collectAllLedgerKeys();
-  let removed = 0;
-  keys.forEach(function (key) {
-    try {
-      wx.removeStorageSync(key);
-      removed += 1;
-    } catch (error) {
-      // 单个键删除失败不影响其余键，继续清理
-    }
-  });
+  const changes = {};
+  keys.forEach(key => { changes[key] = undefined; });
+  const result = batch.commit(changes);
+  if (!result.ok) {
+    return { ok: false, backupPath, error: result.rollbackFailed ? '重置中断，请核对账目' : '重置失败，原数据已保留' };
+  }
+  const removed = keys.length;
 
   // 重建默认账本与默认账户，保证清空后立即可用
   bookStore.getBooks();

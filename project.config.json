@@ -5,6 +5,10 @@
   "isGameTourist": false,
   "packOptions": {
     "ignore": [
+      { "type": "folder", "value": "design-preview" },
+      { "type": "folder", "value": ".workbuddy" },
+      { "type": "suffix", "value": ".genie" },
+      { "type": "file", "value": "README.md" },
       { "type": "folder", "value": "tests" },
       { "type": "file", "value": "package.json" },
       { "type": "file", "value": "P2-开发任务清单.md" }

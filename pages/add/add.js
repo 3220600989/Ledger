@@ -273,18 +273,14 @@ Component({
           : '保存失败，请重试';
       };
       const finish = (success, message) => {
-        this.setData({ submitting: false });
-        wx.showToast({
-          title: success ? message : failMessage(),
-          icon: success ? 'success' : 'none',
-          duration: success ? 800 : 2000,
-          success: () => {
-            if (success) {
-              setTimeout(() => {
-                wx.navigateBack();
-              }, 800);
-            }
-          }
+        if (!success) {
+          this.setData({ submitting: false });
+          wx.showToast({ title: failMessage(), icon: 'none' });
+          return;
+        }
+        wx.navigateBack({
+          success: () => wx.showToast({ title: message, icon: 'success', duration: 800 }),
+          fail: () => wx.reLaunch({ url: '/pages/index/index' })
         });
       };
 
@@ -300,8 +296,8 @@ Component({
       }
 
       ledgerStore.create(payload).then((result2) => {
-        finish(!result2.error, result2.error ? '保存失败' : '已记账');
-      });
+        finish(!result2.error, '已记账');
+      }, () => finish(false));
     }
   }
 });

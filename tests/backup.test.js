@@ -60,7 +60,7 @@ function run() {
   wx.setStorageSync('ledger_books_v1', '');
   const merged = backup.applySnapshot(snapshot, 'merge');
   assert.strictEqual(merged.ok, true, '合并模式成功');
-  assert.deepStrictEqual(wx.getStorageSync('ledger_records_v1'), [{ id: 'local', amount: 100 }], '已有记录不被覆盖');
+  assert.deepStrictEqual(wx.getStorageSync('ledger_records_v1'), [{ id: 'local', amount: 100 }, ...records], '保留本机记录并补齐缺失记录');
   assert.deepStrictEqual(wx.getStorageSync('ledger_books_v1'), books, '缺失账本被补齐');
 
   // 损坏的记录数组不写入，已有的合法数据不被破坏

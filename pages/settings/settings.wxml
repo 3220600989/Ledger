@@ -88,7 +88,7 @@
 
     <view class="card">
       <view class="card-title">数据导出</view>
-      <view class="card-desc">导出为 CSV 文件，可用 Excel 打开。包含当前账本的记录。</view>
+      <view class="card-desc">导出为 CSV 文件，可用 Excel 打开。包含当前账本的明文记录，请仅发送给可信接收方。</view>
       <view class="button-row">
         <view class="primary-button" bindtap="onExportAll" hover-class="primary-hover">导出全部</view>
         <view class="secondary-button" bindtap="onExportMonth" hover-class="secondary-hover">导出 {{budgetMonth}}</view>
@@ -97,7 +97,7 @@
 
     <view class="card">
       <view class="card-title">备份与恢复</view>
-      <view class="card-desc">数据只保存在本机，清理微信缓存会丢失。建议定期导出备份文件并发到自己的聊天或文件传输助手保存。</view>
+      <view class="card-desc">数据只保存在本机，清理微信缓存会丢失。备份含所有账本的明文数据，建议定期发送到自己的文件传输助手保存。</view>
       <view class="button-row">
         <view class="primary-button" bindtap="onBackupExport" hover-class="primary-hover">导出备份</view>
       </view>
@@ -105,7 +105,7 @@
         <view class="secondary-button" bindtap="onBackupImportMerge" hover-class="secondary-hover">合并恢复</view>
         <view class="secondary-button danger-text" bindtap="onBackupImportReplace" hover-class="secondary-hover">覆盖恢复</view>
       </view>
-      <text class="saved-text">合并：只补缺失数据；覆盖：完全替换现有数据</text>
+      <text class="saved-text">合并：补齐缺失账目；覆盖：完全替换现有数据</text>
       <text class="saved-text {{storageWarn ? 'storage-warn' : ''}}">本地空间：{{storageText}}</text>
     </view>
 

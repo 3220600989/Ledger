@@ -28,6 +28,26 @@ function splitMonth(key) {
   };
 }
 
+function shareExport(result) {
+  if (!result.success) {
+    wx.showToast({ title: result.error || '导出失败', icon: 'none' });
+    return;
+  }
+  if (typeof wx.shareFileMessage !== 'function') {
+    wx.showModal({ title: '无法分享文件', content: '请在支持文件分享的手机微信中重试。', showCancel: false });
+    return;
+  }
+  wx.shareFileMessage({
+    filePath: result.path,
+    fileName: result.path.split('/').pop(),
+    fail(error) {
+      if (!/cancel/i.test(error.errMsg || '')) {
+        wx.showToast({ title: '文件未发送，请重试', icon: 'none' });
+      }
+    }
+  });
+}
+
 Component({
   properties: {
     month: { type: String, value: '' },
@@ -138,12 +158,16 @@ Component({
     },
 
     onBackupExport() {
-      const result = backupUtil.exportBackup();
-      if (!result.success) {
-        wx.showToast({ title: result.error || '备份失败', icon: 'none' });
-        return;
-      }
-      wx.showToast({ title: '备份文件已生成', icon: 'success' });
+      shareExport(backupUtil.exportBackup());
+    },
+
+    refreshAfterRestore() {
+      this.refreshBudget();
+      this.refreshBooks();
+      this.refreshStorage();
+      this.setData({
+        categoriesCount: categoryStore.getCategories('expense').length + categoryStore.getCategories('income').length
+      });
     },
 
     onBackupImportReplace() {
@@ -170,11 +194,7 @@ Component({
             wx.showToast({ title: result.error || '重置失败', icon: 'none' });
             return;
           }
-          self.refreshBudget();
-          self.refreshBooks();
-          self.setData({
-            categoriesCount: categoryStore.getCategories('expense').length + categoryStore.getCategories('income').length
-          });
+          self.refreshAfterRestore();
           wx.showToast({ title: result.backupPath ? '已重置并留存备份' : '已重置', icon: 'success' });
         }
       });
@@ -186,7 +206,7 @@ Component({
         title: mode === 'replace' ? '覆盖恢复' : '合并恢复',
         content: mode === 'replace'
           ? '将用备份文件完全替换当前所有数据，现有记录会被清除。确定继续吗？'
-          : '只导入当前缺失的数据，已有的记录与设置不会被覆盖。确定继续吗？',
+          : '按记录编号补齐账目。账本、账户等设置仅在本机整类缺失时导入。确定继续吗？',
         confirmText: '选择文件',
         confirmColor: '#7C9B83',
         success: (modalRes) => {
@@ -200,8 +220,7 @@ Component({
               }
               return;
             }
-            self.refreshBudget();
-            self.refreshBooks();
+            self.refreshAfterRestore();
             wx.showToast({
               title: '已恢复 ' + result.count + ' 项数据',
               icon: 'success'
@@ -225,14 +244,9 @@ Component({
         scope: scope,
         year: parts.year,
         month: parts.month,
-        bookId: this.data.currentBookId,
-        open: true
+        bookId: this.data.currentBookId
       });
-      if (!result.success) {
-        wx.showToast({ title: result.error || '导出失败', icon: 'none' });
-        return;
-      }
-      wx.showToast({ title: '已生成 CSV 文件', icon: 'success' });
+      shareExport(result);
     },
 
     // ---------- 账本管理 ----------

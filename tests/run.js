@@ -12,7 +12,8 @@ const cases = [
   require('./backup.test.js'),
   require('./detail.test.js'),
   require('./transfer.test.js'),
-  require('./reset.test.js')
+  require('./reset.test.js'),
+  require('./release.test.js')
 ];
 
 async function main() {

@@ -1,3 +1,4 @@
+const batch = require('./storage-batch.js');
 // utils/storage.js
 // 记账数据存取工具：按月分片存储，兼容老的单 key 数据并在写入时自动迁移。
 // 与项目现有账本共用记录结构，保证数据兼容。
@@ -77,16 +78,6 @@ function safeSet(key, value) {
   }
 }
 
-function safeRemove(key) {
-  try {
-    wx.removeStorageSync(key);
-    return true;
-  } catch (error) {
-    lastWriteError = error;
-    return false;
-  }
-}
-
 function isQuotaError(error) {
   var text = '';
   if (error) {
@@ -117,13 +108,13 @@ function getStorageUsage() {
 // 读月份索引。若生产环境索引丢失，用 getStorageInfoSync 扫描分片兜底并自动修复。
 function readIndex() {
   var value = wx.getStorageSync(INDEX_KEY);
-  var result = Array.isArray(value) ? value.filter(isMonthKey) : [];
+  var result = Array.isArray(value) ? value.filter(key => key === 'misc' || isMonthKey(key)) : [];
   try {
     if (typeof wx.getStorageInfoSync === 'function') {
       var keys = wx.getStorageInfoSync().keys || [];
       keys.forEach(function (key) {
         var month = key.slice(SHARD_PREFIX.length);
-        if (key.indexOf(SHARD_PREFIX) === 0 && isMonthKey(month) && result.indexOf(month) < 0) {
+        if (key.indexOf(SHARD_PREFIX) === 0 && (month === 'misc' || isMonthKey(month)) && result.indexOf(month) < 0) {
           result.push(month);
         }
       });
@@ -154,7 +145,7 @@ function normalizeItem(item) {
 
 // 读取全部记录：兼容老 key（未迁移数据）+ 分片，按 id 去重，分片优先。
 function readAll() {
-  var map = {};
+  var map = Object.create(null);
   var order = [];
 
   function collect(list) {
@@ -205,49 +196,23 @@ function writeAll(records, onlyMonths) {
   var index = readIndex();
   var full = !Array.isArray(onlyMonths);
   var months = full ? unique(index.concat(Object.keys(buckets))) : onlyMonths.slice();
-  var ok = true;
-
-  months.forEach(function (month) {
-    var list = buckets[month] || [];
-    if (list.length > 0) {
-      if (!safeSet(shardKey(month), list)) {
-        ok = false;
-      }
-    } else if (!safeRemove(shardKey(month))) {
-      ok = false;
-    }
+  const changes = {};
+  months.forEach(month => {
+    changes[shardKey(month)] = buckets[month];
   });
-
-  var next = full
-    ? {}
-    : index.reduce(function (acc, month) {
-      acc[month] = true;
-      return acc;
-    }, {});
-  Object.keys(buckets).forEach(function (month) {
-    next[month] = true;
-  });
-  months.forEach(function (month) {
-    if (!(buckets[month] || []).length) {
-      delete next[month];
-    }
-  });
-  if (!safeSet(INDEX_KEY, Object.keys(next).sort())) {
-    ok = false;
+  const next = Object.keys(buckets).sort();
+  if (JSON.stringify(wx.getStorageSync(INDEX_KEY)) !== JSON.stringify(next)) {
+    changes[INDEX_KEY] = next;
   }
-
-  // 迁移完成或增量写稳定后清除老 key，避免同一条数据两处存放
-  if (ok && wx.getStorageSync(STORAGE_KEY) !== '') {
-    if (!safeRemove(STORAGE_KEY)) {
-      ok = false;
-    }
-  }
-  return ok;
+  changes[STORAGE_KEY] = undefined;
+  const result = batch.commit(changes);
+  lastWriteError = result.error || null;
+  return result.ok;
 }
 
 // 启动 / 写入前确保老数据已迁移到分片；写入失败时保留老 key 以便下次重试
 function ensureMigrated() {
-  if (wx.getStorageSync(SHARDED_FLAG) === true) {
+  if (wx.getStorageSync(SHARDED_FLAG) === true && !Array.isArray(wx.getStorageSync(STORAGE_KEY))) {
     return true;
   }
   var records = readAll();

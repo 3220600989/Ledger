@@ -117,7 +117,30 @@ function run() {
   assert.strictEqual(applied.ok, true, '恢复成功');
   assert.strictEqual(storage.getRecords().length, 2, '恢复后两条记录都在');
 
-  return 33;
+  const original = storage.getRecords();
+  const set = wx.setStorageSync;
+  wx.setStorageSync = (key, value) => {
+    if (key === 'ledger_records_v1_2027-01') throw new Error('quota exceeded');
+    set(key, value);
+  };
+  assert.strictEqual(storage.saveRecord({ ...original[0], date: '2027-01-01' }), null);
+  assert.deepStrictEqual(storage.getRecords(), original, '跨月写入失败还原旧月份');
+  const invalid = { data: { ledger_records_v1_index: ['2026-12'] } };
+  assert.strictEqual(backup2.applySnapshot(invalid, 'replace').ok, false);
+  assert.deepStrictEqual(storage.getRecords(), original, '缺分片时拒绝清空');
+  const extra = { ...original[0], id: 'more', date: '2027-01-01' };
+  const incoming = { data: { 'ledger_records_v1_2027-01': [extra] } };
+  assert.strictEqual(backup2.applySnapshot(incoming, 'replace').ok, false);
+  assert.deepStrictEqual(storage.getRecords(), original, '覆盖恢复写入失败回滚');
+  wx.setStorageSync = set;
+  storage.deleteRecord(original[0].id);
+  backup2.applySnapshot(snapshot, 'merge');
+  backup2.applySnapshot(snapshot, 'merge');
+  assert.strictEqual(storage.getRecords().length, 2, '重复合并不重复记账');
+  backup2.applySnapshot({ data: { ledger_records_v1: [extra] } }, 'replace');
+  assert.deepStrictEqual(storage.getRecords(), [extra], '旧格式覆盖时清理本机分片');
+
+  return 41;
 }
 
 module.exports = { name: '分片存储与迁移', run: run };

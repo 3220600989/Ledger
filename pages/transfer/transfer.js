@@ -114,19 +114,14 @@ Component({
         note: this.data.note,
         bookId: this.data.bookId
       });
-      this.setData({ submitting: false });
       if (!saved.success) {
-        this.setData({ errors: saved.errors });
+        this.setData({ submitting: false, errors: saved.errors });
         wx.showToast({ title: '转账失败', icon: 'none' });
         return;
       }
-      wx.showToast({
-        title: '转账已记录',
-        icon: 'success',
-        duration: 800,
-        success: () => {
-          setTimeout(() => wx.navigateBack(), 800);
-        }
+      wx.navigateBack({
+        success: () => wx.showToast({ title: '转账已记录', icon: 'success', duration: 800 }),
+        fail: () => wx.reLaunch({ url: '/pages/index/index' })
       });
     }
   }

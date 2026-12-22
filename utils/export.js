@@ -118,8 +118,8 @@ function writeCsvFile(csvText, fileName) {
 }
 
 /**
- * 导出并打开预览（用户可在微信中转发保存）
- * @param {Object} options { scope, year, month, bookId, open: Boolean }
+ * 生成 CSV 文件，由设置页发起分享
+ * @param {Object} options { scope, year, month, bookId }
  */
 function exportCsv(options) {
   const config = options || {};
@@ -127,14 +127,6 @@ function exportCsv(options) {
     const csv = buildCsv(config);
     const suffix = config.scope === 'month' ? monthKey(config.year, config.month) : 'all';
     const path = writeCsvFile(csv, 'ledger-' + suffix + '.csv');
-    if (config.open !== false && typeof wx.openDocument === 'function') {
-      wx.openDocument({
-        filePath: path,
-        fileType: 'csv',
-        showMenu: true,
-        fail: () => {}
-      });
-    }
     return { success: true, path: path, bytes: csv.length };
   } catch (error) {
     return {
